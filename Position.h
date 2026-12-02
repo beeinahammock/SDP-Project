@@ -5,24 +5,24 @@
 
 class Position {
     private:
-        const double boundX;
-        const double boundY;
-        double x;
-        double y;
+        const int boundX;
+        const int boundY;
+        int x;
+        int y;
 
-        void setX(double x) {
-            this->x = utils::clamp(x, 0.0, boundX);
+        void setX(int x) {
+            this->x = utils::clamp(x, 0, boundX);
         }
-        void setY(double y) {
-            this->y = utils::clamp(y, 0.0, boundY);
+        void setY(int y) {
+            this->y = utils::clamp(y, 0, boundY);
         }
 
     protected: // means only child classes can access these
-        Position(double x, double y, double boundX, double boundY) : 
+        Position(int x, int y, int boundX, int boundY) : 
             boundX(boundX), 
             boundY(boundY), 
-            x(utils::clamp(x, 0.0, boundX)),
-            y(utils::clamp(y, 0.0, boundY)) {}
+            x(utils::clamp(x, 0, boundX)),
+            y(utils::clamp(y, 0, boundY)) {}
 
         void set(double x, double y) {
             this->setX(x);
@@ -44,11 +44,11 @@ class TilePos; // needs to be declared here so that ScreenPos can use it in its 
 
 class ScreenPos : public Position {
     private:
-    // TODO: change bounds
-        static const double boundX = 250.0;
-        static const double boundY = 100.0;
+        // TODO: change bounds
+        static const int boundX = 250;
+        static const int boundY = 100;
     public:
-        ScreenPos(double x, double y) : Position(x, y, boundX, boundY) {}
+        ScreenPos(int x, int y) : Position(x, y, boundX, boundY) {}
 
         // comments explaining this syntax are above TilePos's set
         void set(const ScreenPos& pos) {
@@ -61,38 +61,39 @@ class ScreenPos : public Position {
 };
 
 class TilePos : public Position {
-    // each tile is 1x1 in tile coordinates and tileWidth x tileHeight in screen coordinates, 
-    // tilePos starts at (0,0) in the top left corner of the board and goes to (boundX, boundY) in the bottom right corner
-    // for example, if there are ten tiles in the x direction, boundX will be 9.99
-    // x of 9.0 is at the left edge of the 9th tile, and x of 9.99 is at the right edge of the 9th tile
+    // TilePos also uses pixel coordinates, but it is only the area inside the game board
+    // each tile is tileWidth x tileHeight in pixels
+
+    // getTileX and getTileY return the tile that the position is in
+    // for example getTileX returns a number 0-9 if the grid is 10 tiles in the x direction
     private:
         // static means that a variable is initialized before an object is constructed
         // static variables are shared across all instances of the class, and they are initialized only once
         // static variables "belong" to the class, not to any specific instance of the class
-        // TODO: change bounds
-        static const double boundX = 10.99;
-        static const double boundY = 10.99;
+        
+        // TODO: change bounds - these should be the width of the board in pixels
+        static const int boundX = 200;
+        static const int boundY = 200;
 
         // TODO: change conversion factors
-        static const double tileWidth = 10.0;
-        static const double tileHeight = 10.0;
-        static const double boardOffsetX = 0.0;
-        static const double boardOffsetY = 0.0;
+        static const int tileWidth = 10;
+        static const int tileHeight = 10;
+        static const int boardOffsetX = 0;
+        static const int boardOffsetY = 0;
 
     public:
-        TilePos(double x, double y) : Position(x, y, boundX, boundY) {}
+        TilePos(int x, int y) : Position(x, y, boundX, boundY) {}
 
         ScreenPos toScreenPos() const {
             return ScreenPos((getX() * tileWidth) + boardOffsetX, (getY() * tileHeight) + boardOffsetY);
         }
         
-        // these literally just cast x and y to ints in case you need the tile pos for indexing or something
-        // rounds down (truncates)
+        // these have to divide by tileWidth and tileHeight, which are in pixels.
         int getTileY() const {
-            return static_cast<int>(getY());
+            return getY() / tileHeight;
         }
         int getTileX() const {
-            return static_cast<int>(getX());
+            return getX() / tileWidth;
         }
 
         // trying to avoid accidently using a screen pos as a tile pos, so this is the only way you can set a position

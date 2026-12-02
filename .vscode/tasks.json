@@ -1,0 +1,17 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			// "type": "cmake",
+			"label": "custom-build",
+			"type": "shell",
+			"command": "mingw32-make",
+			// "problemMatcher": [],
+			// "detail": "CMake template configure task",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		}
+	]
+}
