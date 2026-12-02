@@ -32,10 +32,10 @@ class Position {
     public:
         // const here allows the function to be called on const Position objects
         // const means you cant modify x or y in this function, if you tried it would throw an error
-        double getX() const {
+        double getXCoord() const {
             return x;
         }
-        double getY() const {
+        double getYCoord() const {
             return y;
         }
 };
@@ -45,14 +45,14 @@ class TilePos; // needs to be declared here so that ScreenPos can use it in its 
 class ScreenPos : public Position {
     private:
         // TODO: change bounds
-        static const int boundX = 250;
-        static const int boundY = 100;
+        static const int boundX = 320;
+        static const int boundY = 240;
     public:
         ScreenPos(int x, int y) : Position(x, y, boundX, boundY) {}
 
         // comments explaining this syntax are above TilePos's set
         void set(const ScreenPos& pos) {
-            Position::set(pos.getX(), pos.getY());
+            Position::set(pos.getXCoord(), pos.getYCoord());
         }
         
         void setFromTilePos(const TilePos& pos); 
@@ -71,29 +71,30 @@ class TilePos : public Position {
         // static variables are shared across all instances of the class, and they are initialized only once
         // static variables "belong" to the class, not to any specific instance of the class
         
-        // TODO: change bounds - these should be the width of the board in pixels
-        static const int boundX = 200;
-        static const int boundY = 200;
+        static const int boundX = 280;
+        static const int boundY = 168;
 
-        // TODO: change conversion factors
-        static const int tileWidth = 10;
-        static const int tileHeight = 10;
-        static const int boardOffsetX = 0;
-        static const int boardOffsetY = 0;
+        static const int tileWidth = 28;
+        static const int tileHeight = 28;
 
-    public:
+        static const int boardOffsetX = 20;
+        static const int boardOffsetY = 10;
+
         TilePos(int x, int y) : Position(x, y, boundX, boundY) {}
+    public:
+        static TilePos fromBoard(int x, int y) { return TilePos(((x + 1) * tileWidth) - tileWidth / 2, (y + 1) * tileHeight - tileHeight / 2); }
+        static TilePos fromCoordinates(int x, int y) { return TilePos(x, y); }
 
         ScreenPos toScreenPos() const {
-            return ScreenPos((getX() * tileWidth) + boardOffsetX, (getY() * tileHeight) + boardOffsetY);
+            return ScreenPos((getXCoord() * tileWidth) + boardOffsetX, (getYCoord() * tileHeight) + boardOffsetY);
         }
         
         // these have to divide by tileWidth and tileHeight, which are in pixels.
         int getTileY() const {
-            return getY() / tileHeight;
+            return getYCoord() / tileHeight;
         }
         int getTileX() const {
-            return getX() / tileWidth;
+            return getXCoord() / tileWidth;
         }
 
         // trying to avoid accidently using a screen pos as a tile pos, so this is the only way you can set a position
@@ -102,8 +103,8 @@ class TilePos : public Position {
         // & gets the reference ot the object so a copy isnt made, which is more efficient
         // const here means that the function isnt allowed to modify the object it is called on, so you can call this function on a const object
         // since we are getting the refrence to save memory but we dont want to modify the original object, const is used
-        void set(const TilePos& pos) {
-            Position::set(pos.getX(), pos.getY());
+        void setCoordinates(const TilePos& pos) {
+            Position::set(pos.getXCoord(), pos.getYCoord());
         }
 };
 
