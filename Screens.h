@@ -4,6 +4,7 @@
 #include "Utils.h"
 #include "Button.h"
 #include <string>
+#include "Character.h"
 
 namespace screens {
 
@@ -88,13 +89,28 @@ namespace screens {
     }
 
 
-    inline void displayStartScreen() {
+    inline void startGame() {
         LCD.Clear();
-        LCD.SetFontColor(WHITE);
+        // Function to draw map goes here, move LCD.Clear() above into the draw map function
+        Character player;
+        while (1) { // Replace condition with when the timer is up
+            bool can_move = false;
 
-        utils::writeCentered("Play game here", 160, 20, 1.0);
+            if (Keyboard.isPressed(KEY_W)) {
+                can_move = player.move(0,-1);
+            } else if (Keyboard.isPressed(KEY_A)) {
+                can_move = player.move(-1,0);
+            } else if (Keyboard.isPressed(KEY_S)) {
+                can_move = player.move(0,1);
+            } else if (Keyboard.isPressed(KEY_D)) {
+                can_move = player.move(1,0);
+            }
 
-        backButton.draw();
+            if (can_move) {
+                LCD.Update();
+            }
+            Sleep(10);
+        }
     }
 
     inline void handleClick(int clickX, int clickY) {

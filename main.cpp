@@ -29,7 +29,7 @@ int main() {
             displayStatsScreen();
             break;
         case GAME:
-            displayStartScreen();
+            startGame();
             break;
     }
     
