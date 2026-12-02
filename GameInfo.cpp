@@ -1,7 +1,9 @@
 #pragma once
 #include "Position.h"
+#include "InGameTime.h"
+#include "Character.h"
+#include "Crop.h"
 
-class Crop;
 class Character;
 
 class GameInfo {
@@ -13,21 +15,25 @@ class GameInfo {
     static constexpr int height = 8;
 
     public:
+        Character player = Character();
+
+        InGameTime inGameTime;
+
         int sunLevels[width][height] = {};
 
         Crop* crops[width][height] = {};
 
         // Character character;
 
-        // GameInfo() : character(TilePos::fromBoard(1, 1)) {
-        //     // Initialize sunLevels and crops to default values
-        //     for (int x = 0; x < width; ++x) {
-        //         for (int y = 0; y < height; ++y) {
-        //             crops[x][y] = nullptr; // No crops initially
-        //             // TODO: init sunLevels to their values
-        //         }
-        //     }
-        // }
+        GameInfo() : player() {
+            // Initialize sunLevels and crops to default values
+            for (int x = 0; x < width; ++x) {
+                for (int y = 0; y < height; ++y) {
+                    crops[x][y] = nullptr; // No crops initially
+                    // TODO: init sunLevels to their values
+                }
+            }
+        }
 
         // Crop* getNearestCrop(TilePos pos) {
         //     int tileX = pos.getTileX();
@@ -66,4 +72,30 @@ class GameInfo {
             }
             sunLevels[x][y] = level;
         }
+
+        void waterCrop() {
+            TilePos playerPos = player.getPosition(); // Get the player's position
+            Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
+
+            if (crop == nullptr) return; // No crop to water
+            crop->waterNow(inGameTime.getNow());
+        }
+
+        void harvestCrop() {
+            TilePos playerPos = player.getPosition(); // Get the player's position
+            Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
+            
+            if (crop == nullptr) return; // No crop to water
+            int yield = crop->harvest(inGameTime.getNow());
+
+        }
+
+        // void plantCrop() {
+        //     TilePos playerPos = player.getPosition(); // Get the player's position
+        //     Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
+            
+        //     if (crop != nullptr) return; // No crop to water
+        //     crops.setCrop(playerPos.getTileX(), playerPos.getTileY(), new Kale(playerPos, this));
+        // }
+
 };

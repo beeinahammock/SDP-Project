@@ -8,6 +8,7 @@ class Character {
         TilePos position = TilePos::fromCoordinates(126, 70);
 
         // orientation of character
+        // item held - plant or plant seeds
 
         // int x=126, y=70;
         const int size=28, speed= 5; // Speed in pixels per s
@@ -21,6 +22,10 @@ class Character {
         Character() {
             LCD.SetFontColor(RED);
             LCD.FillRectangle(position.getXCoord(), position.getYCoord(), size, size);
+        }
+
+        TilePos getPosition() {
+            return position;
         }
 
         // Returns true if the position has changed, false if not (to avoid updating the LCD unncessarily)
@@ -49,4 +54,18 @@ class Character {
 
             return true;
         }
+};
+
+enum class Item {
+    KALE,
+    SOYBEANS,
+    POTATOES,
+    PUMPKINS,
+    RASPBERRIES,
+
+    KALE_SEEDS,
+    SOYBEAN_SEEDS,
+    POTATO_SEEDS,
+    PUMPKIN_SEEDS,
+    RASPBERRY_SEEDS,
 };

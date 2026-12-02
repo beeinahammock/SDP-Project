@@ -1,6 +1,7 @@
 #pragma once
 #include "Position.h"
 #include "InGameTime.h"
+#include "Character.h"
 
 class Crop;
 
@@ -13,6 +14,8 @@ class GameInfo {
     static constexpr int height = 8;
 
     public:
+        Character player = Character();
+
         InGameTime inGameTime;
 
         int sunLevels[width][height];
@@ -26,4 +29,11 @@ class GameInfo {
         int getSunLevel(int x, int y);
 
         void setSunLevel(int x, int y, int level);
+
+        // require to hold key later or have to wait
+        void waterCrop();
+
+        void harvestCrop();
+
+        void plantCrop();
 };
