@@ -1,5 +1,6 @@
 #pragma once
 #include "Position.h"
+#include "InGameTime.h"
 
 class Crop;
 
@@ -12,6 +13,8 @@ class GameInfo {
     static constexpr int height = 8;
 
     public:
+        InGameTime inGameTime;
+
         int sunLevels[width][height];
 
         Crop* crops[width][height];

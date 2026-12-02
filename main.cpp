@@ -32,9 +32,8 @@ int main() {
             startGame();
             break;
     }
-    
+
     LCD.Update();
-        // Never end
 
     }
     return 0;

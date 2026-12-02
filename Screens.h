@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FEHLCD.h"
+#include "FEHKeyboard.h"
 #include "Utils.h"
 #include "Button.h"
 #include <string>
@@ -109,6 +110,9 @@ namespace screens {
             if (can_move) {
                 LCD.Update();
             }
+
+            LCD.Update();
+            
             Sleep(10);
         }
     }

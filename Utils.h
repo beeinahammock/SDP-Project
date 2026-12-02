@@ -34,7 +34,7 @@ namespace utils {
     LCD.SetFontScale(1.0);
 }
 
-    double gameBoardOffsetX = 0.0;
-    double gameBoardOffsetY = 0.0;
+    // double gameBoardOffsetX = 0.0;
+    // double gameBoardOffsetY = 0.0;
 
 }

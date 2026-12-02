@@ -109,6 +109,6 @@ class TilePos : public Position {
 };
 
 // here is the definition of the ScreenPos function that couldn't be defined earlier
-void ScreenPos::setFromTilePos(const TilePos& pos) {
+inline void ScreenPos::setFromTilePos(const TilePos& pos) {
     set(pos.toScreenPos());
 }

@@ -57,7 +57,7 @@ class Crop {
             return stats.sunReq;
         }
 
-        bool hasGrownOnce() const {
+        bool getHasGrownOnce() const {
             return hasGrownOnce;
         }
 

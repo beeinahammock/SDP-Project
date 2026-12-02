@@ -1,3 +1,5 @@
+#pragma once
+
 struct Nutrients {
     int protein;
     int carbs;
