@@ -13,7 +13,9 @@ class Character {
         FEHImage playerDown{"playerDown.png"};
         FEHImage playerLeft{"playerLeft.png"};
         FEHImage playerRight{"playerRight.png"};
+
         // item held - plant or plant seeds
+        
         int x = position.getXCoord();
         int y = position.getYCoord();
         const int size=28, speed= 5; // Speed in pixels
