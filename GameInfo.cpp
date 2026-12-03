@@ -12,16 +12,32 @@ class GameInfo {
     // if we want to make different boards with different dimensions, 
     // we can make a file for each board and get the dimensions each game
     static constexpr int width = 10;
-    static constexpr int height = 8;
+    static constexpr int height = 6;
 
     public:
         Character player = Character();
 
         InGameTime inGameTime;
 
-        int sunLevels[width][height] = {};
+        int sunLevels[height][width] = {
+            {0, 0, 1, 1, 2, 2, 2, 2, 2, 2},
+            {0, 0, 0, 1, 1, 2, 2, 2, 2, 2},
+            {0, 0, 0, 1, 1, 2, 2, 2, 2, 2},
+            {0, 0, 1, 1, 2, 2, 2, 2, 2, 2},
+            {0, 0, 0, 1, 1, 1, 2, 2, 2, 2},
+            {0, 0, 0, 0, 1, 1, 2, 2, 2, 2}
+        };
 
-        Crop* crops[width][height] = {};
+        const bool isDirt[height][width] = {
+            {false, false, false, false, false, false, false, false, false, false},
+            {false, true,  true,  false, true,  true,  false, true,  true,  false},
+            {false, true,  true,  false, true,  true,  false, true,  true,  false},
+            {false, false, false, false, false, false, false, false, false, false},
+            {false, false, true,  true,  true,  true,  true,  true,  false, false},
+            {false, false, false, false, false, false, false, false, false, false}
+        };
+
+        Crop* crops[height][width] = {};
 
         // Character character;
 
@@ -81,21 +97,32 @@ class GameInfo {
             crop->waterNow(inGameTime.getNow());
         }
 
-        void harvestCrop() {
+        void pickUp() {
             TilePos playerPos = player.getPosition(); // Get the player's position
             Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
             
-            if (crop == nullptr) return; // No crop to water
+            if (crop == nullptr) return; // No crop to pick up
             int yield = crop->harvest(inGameTime.getNow());
-
         }
 
-        // void plantCrop() {
-        //     TilePos playerPos = player.getPosition(); // Get the player's position
-        //     Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
+        void plantCrop() {
+            TilePos playerPos = player.getPosition(); 
+            Item itemToPlant = player.getHeldItem();
+
+            if (!items::isSeed(itemToPlant)) return; // Only plant if the player is holding a seed
+
+            Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
             
-        //     if (crop != nullptr) return; // No crop to water
-        //     crops.setCrop(playerPos.getTileX(), playerPos.getTileY(), new Kale(playerPos, this));
-        // }
+            if (crop || isDirt[playerPos.getTileX()][playerPos.getTileY()]) return; // either a crop already exists or the tile is not dirt, so we cannot plant here
+            
+            switch (itemToPlant) {
+            case Item::KALE_SEEDS:
+                setCrop(playerPos.getTileX(), playerPos.getTileY(), new Kale(playerPos, this));
+                break;
+            case Item::SOYBEAN_SEEDS:
+                setCrop(playerPos.getTileX(), playerPos.getTileY(), new Soybean(playerPos, this));
+                break;
+            }
+        }
 
 };

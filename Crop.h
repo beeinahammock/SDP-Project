@@ -54,25 +54,25 @@ public:
 };
 
 
-class Soybeans : public Crop {
+class Soybean : public Crop {
 public:
-    Soybeans(TilePos pos, GameInfo* gameInfo);
+    Soybean(TilePos pos, GameInfo* gameInfo);
 
     double getGrowthMultiplier(double timeNow) override;
 };
 
 
-class Potatoes : public Crop {
+class Potato : public Crop {
 public:
-    Potatoes(TilePos pos, GameInfo* gameInfo);
+    Potato(TilePos pos, GameInfo* gameInfo);
 
     double getGrowthMultiplier(double timeNow) override;
 };
 
 
-class Pumpkins : public Crop {
+class Pumpkin : public Crop {
 public:
-    Pumpkins(TilePos pos, GameInfo* gameInfo);
+    Pumpkin(TilePos pos, GameInfo* gameInfo);
 
     double getGrowthMultiplier(double timeNow) override;
 };

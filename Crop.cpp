@@ -53,10 +53,6 @@ class Crop {
             return stats.waterReq;
         }
 
-        double getSunReq() const {
-            return stats.sunReq;
-        }
-
         bool getHasGrownOnce() const {
             return hasGrownOnce;
         }
@@ -73,16 +69,6 @@ class Crop {
             lastTimeWatered = timeNow;
         }
 
-        virtual int meetsSunReq() {
-            if (sunLevel == stats.sunReq) {
-                return 0; // Sun requirement met
-            } else if (sunLevel > stats.sunReq) {
-                return 1; // Sun requirement exceeded 
-            } else {
-                return -1; // Sun requirement not met
-            }
-        }
-
         int findSunLevel(TilePos pos) {
             return gameInfo->getSunLevel(pos.getTileX(), pos.getTileY());
         };
@@ -96,14 +82,20 @@ class Crop {
             return position;
         }
 
-        virtual double getGrowthMultiplier(double timeNow) = 0;
+        double getGrowthMultiplier(double timeNow) {
+            double multiplier = stats.sunMultipliers[sunLevel];
 
-        virtual int harvest(double timeNow) {
-            if (growthProgress < 1.0) {
-                return 0; // Not ready to harvest
+            if (timeSinceWatered(timeNow) > 0) {
+                multiplier *= 0.5;
             }
 
-            int amt = stats.harvestAmt;
+            return multiplier;
+        }
+
+        virtual bool harvest(double timeNow) {
+            if (growthProgress < 1.0) {
+                return false; // Not ready to harvest
+            }
 
             if (stats.reHarvestTime > 0) {
                 // Regrowable crop
@@ -115,7 +107,7 @@ class Crop {
                 delete this;
             }
 
-            return amt;
+            return true;
         }
         void update(double deltaTime, double timeNow) {
             double growTime = (hasGrownOnce? stats.reHarvestTime : stats.growTime);
@@ -133,38 +125,25 @@ class Kale : public Crop {
         Kale(TilePos pos, GameInfo* gameInfo) : 
             Crop(KALE, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
         {}
-        
-        double getGrowthMultiplier(double timeNow) override {
-            double multiplier = 1.0;
-            if (timeSinceWatered(timeNow) > 0) {
-                multiplier *= 0.5; // Growth is slowed if not watered
-            }
-
-            if (sunLevel == 2) {
-                multiplier *= 0.5; // Growth is slowed if in full sun
-            }
-
-            return multiplier;
-        }
 };
 
-class Soybeans : public Crop {
+class Soybean : public Crop {
     public:
-        Soybeans(TilePos pos, GameInfo* gameInfo) : 
+        Soybean(TilePos pos, GameInfo* gameInfo) : 
             Crop(SOYBEANS, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
         {}
 };
 
-class Potatoes : public Crop {
+class Potato : public Crop {
     public:
-        Potatoes(TilePos pos, GameInfo* gameInfo) : 
+        Potato(TilePos pos, GameInfo* gameInfo) : 
             Crop(POTATOES, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
         {}
 };
 
-class Pumpkins : public Crop {
+class Pumpkin : public Crop {
     public:
-        Pumpkins(TilePos pos, GameInfo* gameInfo) : 
+        Pumpkin(TilePos pos, GameInfo* gameInfo) : 
             Crop(PUMPKINS, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
         {}
 };

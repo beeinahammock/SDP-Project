@@ -1,5 +1,6 @@
 #pragma once
 #include "FEHLCD.h"
+#include "FEHRandom.h"
 #include <cstring>
 
 namespace utils {
@@ -32,7 +33,11 @@ namespace utils {
     LCD.WriteAt(text, centerX - width/2, centerY - height/2);
 
     LCD.SetFontScale(1.0);
-}
+    }
+
+    inline int randomInt(int min, int max) {
+        return min + Random.RandInt() % (max - min + 1);
+    }
 
     // double gameBoardOffsetX = 0.0;
     // double gameBoardOffsetY = 0.0;

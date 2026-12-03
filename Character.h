@@ -2,6 +2,7 @@
 #include "FEHLCD.h"
 #include "Utils.h"
 #include "Position.h"
+#include "Item.h"
 
 class Character {
     private:
@@ -26,6 +27,11 @@ class Character {
 
         TilePos getPosition() {
             return position;
+        }
+
+        Item getHeldItem() {
+            // Placeholder implementation needa make this work please
+            return Item::KALE_SEEDS;
         }
 
         // Returns true if the position has changed, false if not (to avoid updating the LCD unncessarily)
@@ -54,18 +60,4 @@ class Character {
 
             return true;
         }
-};
-
-enum class Item {
-    KALE,
-    SOYBEANS,
-    POTATOES,
-    PUMPKINS,
-    RASPBERRIES,
-
-    KALE_SEEDS,
-    SOYBEAN_SEEDS,
-    POTATO_SEEDS,
-    PUMPKIN_SEEDS,
-    RASPBERRY_SEEDS,
 };
