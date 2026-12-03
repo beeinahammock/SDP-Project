@@ -3,26 +3,42 @@
 #include "Utils.h"
 #include "Position.h"
 #include "Item.h"
+#include "FEHImages.h"
 
 class Character {
     private:
         TilePos position = TilePos::fromCoordinates(126, 70);
-
-        // orientation of character
+        // These will need to be replaced to be 24x24 of course
+        FEHImage playerUp{"playerUp.png"};
+        FEHImage playerDown{"playerDown.png"};
+        FEHImage playerLeft{"playerLeft.png"};
+        FEHImage playerRight{"playerRight.png"};
         // item held - plant or plant seeds
-
-        // int x=126, y=70;
-        const int size=28, speed= 5; // Speed in pixels per s
-        // Edges of map
+        int x = position.getXCoord();
+        int y = position.getYCoord();
+        const int size=28, speed= 5; // Speed in pixels
         const int mapLeft = 20;
         const int mapTop = 10;
         const int mapRight = 300;
         const int mapBottom = 178;
+        const int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
+        int orientation = UP;
+
+        void updateSprite(int dir) {
+            if (dir == UP) {
+                playerUp.Draw(x,y);
+            } else if (dir == DOWN) {
+                playerDown.Draw(x,y);
+            } else if (dir == LEFT) {
+                playerLeft.Draw(x,y);
+            } else {
+                playerRight.Draw(x,y);
+            }
+        }
 
     public:
         Character() {
-            LCD.SetFontColor(RED);
-            LCD.FillRectangle(position.getXCoord(), position.getYCoord(), size, size);
+            playerUp.Draw(x,y);
         }
 
         TilePos getPosition() {
@@ -36,8 +52,18 @@ class Character {
 
         // Returns true if the position has changed, false if not (to avoid updating the LCD unncessarily)
         bool move(int dx, int dy) {
-            int x = position.getXCoord();
-            int y = position.getYCoord();
+            // Get new orientation based on what key pressed
+            int oldOrientation = orientation;
+            if (dy < 0) {
+                orientation = UP;
+            } else if (dy > 0) {
+                orientation = DOWN;
+            } else if (dx < 0) {
+                orientation = LEFT;
+            } else if (dx > 0) {
+                orientation = RIGHT;
+            }
+
             printf("Character position: (%d, %d)\n", x, y);
             // Character's new position does not go outside the map
             int newX = utils::clamp(x + dx*speed, mapLeft, mapRight - size);
@@ -45,7 +71,8 @@ class Character {
             position.setCoordinates(TilePos::fromCoordinates(newX, newY));
             printf("Character new position: (%d, %d)\n", newX, newY);
 
-            if ((newX == x) && (newY == y)) {
+            // Does not update LCD if nothing needs to change
+            if ((newX == x) && (newY == y) && (orientation == oldOrientation)) {
                 return false;
             }
 
@@ -55,8 +82,7 @@ class Character {
             //Update coordinates and draw new
             x = newX;
             y = newY;
-            LCD.SetFontColor(RED);
-            LCD.FillRectangle(x, y, size, size);
+            updateSprite(orientation);
 
             return true;
         }
