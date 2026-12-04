@@ -13,14 +13,14 @@ class Character {
         FEHImage playerLeft{"Images/playerLeft.png"};
         FEHImage playerRight{"Images/playerRight.png"};
         
-        int x = 126;
-        int y = 70;
+        int x = utils::boardWidthPixels;
+        int y = utils::boardHeightPixels;
 
         const int size=28, speed= 5; // Speed in pixels
-        const int mapLeft = 20;
-        const int mapTop = 10;
-        const int mapRight = 300;
-        const int mapBottom = 178;
+        const int mapLeft = utils::gameBoardOffsetX;
+        const int mapTop = utils::gameBoardOffsetY;
+        const int mapRight = utils::boardWidthPixels + utils::gameBoardOffsetX;
+        const int mapBottom = utils::boardHeightPixels + utils::gameBoardOffsetY;
         const int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
 
         // Up, down, left, right are 0, 1, 2, 3 respectively
