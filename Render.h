@@ -1,7 +1,10 @@
+#pragma once
 #include "FEHImages.h"
 #include "GameState.h"
+#include "Screens.h"
 
 namespace renderer {
+
     /// @author: Erin Kissick
     /// @brief Draws the game board
     /// @param gameState Active GameState object containing the current state of the game

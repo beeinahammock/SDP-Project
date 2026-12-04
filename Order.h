@@ -10,7 +10,7 @@ class Order {
         Nutrients nutrients;
         int orderId;
 
-        Nutrients pickRandomCropNutrients() {
+        inline Nutrients pickRandomCropNutrients() {
             int cropType = utils::randomInt(0, 4);
             switch (cropType) {
                 case 0: return nutrientData::KALE;

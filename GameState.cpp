@@ -5,88 +5,131 @@
 #include "Crop.h"
 #include "GameState.h"
 
+
 class Character;
-        GameState::GameState() {
-            seedBins[0][0] = Item::KALE_SEEDS;
-            seedBins[1][0] = Item::SOYBEAN_SEEDS;
-            seedBins[2][0] = Item::POTATO_SEEDS;
-            seedBins[3][0] = Item::PUMPKIN_SEEDS;
-            seedBins[4][0] = Item::RASPBERRY_SEEDS;
+
+GameState::GameState() {
+    seedBins[0][0] = Item::KALE_SEEDS;
+    seedBins[1][0] = Item::SOYBEAN_SEEDS;
+    seedBins[2][0] = Item::POTATO_SEEDS;
+    seedBins[3][0] = Item::PUMPKIN_SEEDS;
+    seedBins[4][0] = Item::RASPBERRY_SEEDS;
+}
+
+Crop* GameState::getCrop(int x, int y) {
+    if (x < 0 || x >= width || y < 0 || y >= height) {
+        return nullptr; // Out of bounds
+    }
+    return crops[x][y];
+}
+
+void GameState::setCrop(int x, int y, Crop* crop) {
+    if (x < 0 || x >= width || y < 0 || y >= height || getCrop(x, y) != nullptr) {
+        return; // Out of bounds
+    }
+
+    crops[x][y] = crop;
+}
+
+void GameState::waterCrop() {
+    TilePos playerPos = player.getPosition(); // Get the player's position
+    Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
+
+    if (crop == nullptr) return; // No crop to water
+    crop->waterNow(inGameTime.getNow());
+}
+
+/// @author Erin Kissick
+/// @brief Pick up the crop at the player's position if it exists
+void GameState::performAction() {
+    Item heldItem = player.getHeldItem();
+    TilePos playerPos = player.getPosition(); // Get the player's position
+    Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
+
+    if (items::isEmpty(heldItem)) { // not holding anything
+        if (crop) { // If there's a crop at the player's position, harvest it
+            player.heldItem = crop->getItem(); // Set the player's held item to the harvested crop's item
+            crop->harvest(inGameTime.getNow());
+            return;
         }
 
-        Crop* GameState::getCrop(int x, int y) {
-            if (x < 0 || x >= width || y < 0 || y >= height) {
-                return nullptr; // Out of bounds
+        // Check if the player is facing a seed bin and pick up the item if so
+        if (player.getOrientation() == 2 && playerPos.getTileX() == 1) { // facing left in the 2nd column
+            Item itemToPickUp = seedBins[playerPos.getTileY()][0]; // Get the item from the seed bin in the first column
+            player.heldItem = itemToPickUp; // Set the player's held item to the picked up item
+            return; // Successfully picked up an item
+        }
+
+    } else if (items::isSeed(heldItem)) {
+        if (crop || !isDirt[playerPos.getTileX()][playerPos.getTileY()]) return; // either a crop already exists or the tile is not dirt, so we cannot plant here
+        
+        switch (heldItem) {
+        case Item::KALE_SEEDS:
+            setCrop(playerPos.getTileX(), playerPos.getTileY(), new Kale(playerPos, this));
+            break;
+        case Item::SOYBEAN_SEEDS:
+            setCrop(playerPos.getTileX(), playerPos.getTileY(), new Soybean(playerPos, this));
+            break;
+        case Item::POTATO_SEEDS:
+            setCrop(playerPos.getTileX(), playerPos.getTileY(), new Potato(playerPos, this));
+            break;
+        case Item::PUMPKIN_SEEDS:
+            setCrop(playerPos.getTileX(), playerPos.getTileY(), new Pumpkin(playerPos, this));
+            break;
+        case Item::RASPBERRY_SEEDS:
+            setCrop(playerPos.getTileX(), playerPos.getTileY(), new Raspberries(playerPos, this));
+            break;
+        }
+    } else { // holding crop
+        if (player.getOrientation() == 1 && playerPos.getTileY() == height - 1) { // facing down in the last row
+            player.heldItem = Item::NONE; // Clear the player's held item
+            int orderNumber = 0; // Initialize the order number
+            if (playerPos.getTileX() < 3) {
+                orderNumber = 0; // First order
+            } else if (playerPos.getTileX() < 8) {
+                orderNumber = 1; // Second order
+            } else {
+                orderNumber = 2; // Third order
             }
-            return crops[x][y];
+            delete &activeOrders[orderNumber];
+            double gameProgress = inGameTime.getNow() / 300.0; // Update game progress based on time
+            int random = utils::randomInt(0, 2);
+            int difficulty = utils::clamp(static_cast<int>(gameProgress * 3) + (random - 1), 1, 3); // Add a small random factor to game progress
+            activeOrders[orderNumber] = Order(orderNumber, difficulty, gameProgress); // get a new order based on the current game progress and difficulty
+            return; // Successfully placed an item
         }
+    }
 
-        void GameState::setCrop(int x, int y, Crop* crop) {
-            if (x < 0 || x >= width || y < 0 || y >= height || getCrop(x, y) != nullptr) {
-                return; // Out of bounds
-            }
+    return; // No crop to harvest or item to pick up
+}
 
-            crops[x][y] = crop;
-        }
+void GameState::plantCrop() {
+    TilePos playerPos = player.getPosition(); 
+    Item itemToPlant = player.getHeldItem();
 
-        void GameState::waterCrop() {
-            TilePos playerPos = player.getPosition(); // Get the player's position
-            Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
+    if (!items::isSeed(itemToPlant)) return; // Only plant if the player is holding a seed
 
-            if (crop == nullptr) return; // No crop to water
-            crop->waterNow(inGameTime.getNow());
-        }
-
-        /// @author Erin Kissick
-        /// @brief Pick up the crop at the player's position if it exists
-        void GameState::pickUp() {
-            if (!items::isEmpty(player.getHeldItem())) return; // Player is already holding an item, cannot pick up another
-
-            // Check if there is a crop at the player's position and try to harvest it
-            TilePos playerPos = player.getPosition(); // Get the player's position
-            Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
-            
-            if (crop) {
-                player.heldItem = crop->getItem(); // Set the player's held item to the harvested crop's item
-                crop->harvest(inGameTime.getNow());
-            }
-
-            if (player.getOrientation() == 2 && playerPos.getTileX() == 1) { // facing left in the 2nd column
-                Item itemToPickUp = seedBins[playerPos.getTileY()][0]; // Get the item from the seed bin in the first column
-                player.heldItem = itemToPickUp; // Set the player's held item to the picked up item
-                return; // Successfully picked up an item
-            }
-
-            return; // No crop to harvest or item to pick up
-        }
-
-        void GameState::plantCrop() {
-            TilePos playerPos = player.getPosition(); 
-            Item itemToPlant = player.getHeldItem();
-
-            if (!items::isSeed(itemToPlant)) return; // Only plant if the player is holding a seed
-
-            Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
-            
-            if (crop || !isDirt[playerPos.getTileX()][playerPos.getTileY()]) return; // either a crop already exists or the tile is not dirt, so we cannot plant here
-            
-            switch (itemToPlant) {
-            case Item::KALE_SEEDS:
-                setCrop(playerPos.getTileX(), playerPos.getTileY(), new Kale(playerPos, this));
-                break;
-            case Item::SOYBEAN_SEEDS:
-                setCrop(playerPos.getTileX(), playerPos.getTileY(), new Soybean(playerPos, this));
-                break;
-            case Item::POTATO_SEEDS:
-                setCrop(playerPos.getTileX(), playerPos.getTileY(), new Potato(playerPos, this));
-                break;
-            case Item::PUMPKIN_SEEDS:
-                setCrop(playerPos.getTileX(), playerPos.getTileY(), new Pumpkin(playerPos, this));
-                break;
-            case Item::RASPBERRY_SEEDS:
-                setCrop(playerPos.getTileX(), playerPos.getTileY(), new Raspberries(playerPos, this));
-                break;
-            }
-        }
+    Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
+    
+    if (crop || !isDirt[playerPos.getTileX()][playerPos.getTileY()]) return; // either a crop already exists or the tile is not dirt, so we cannot plant here
+    
+    switch (itemToPlant) {
+    case Item::KALE_SEEDS:
+        setCrop(playerPos.getTileX(), playerPos.getTileY(), new Kale(playerPos, this));
+        break;
+    case Item::SOYBEAN_SEEDS:
+        setCrop(playerPos.getTileX(), playerPos.getTileY(), new Soybean(playerPos, this));
+        break;
+    case Item::POTATO_SEEDS:
+        setCrop(playerPos.getTileX(), playerPos.getTileY(), new Potato(playerPos, this));
+        break;
+    case Item::PUMPKIN_SEEDS:
+        setCrop(playerPos.getTileX(), playerPos.getTileY(), new Pumpkin(playerPos, this));
+        break;
+    case Item::RASPBERRY_SEEDS:
+        setCrop(playerPos.getTileX(), playerPos.getTileY(), new Raspberries(playerPos, this));
+        break;
+    }
+}
 
 

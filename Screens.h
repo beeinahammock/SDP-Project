@@ -17,6 +17,8 @@ namespace screens {
         STATS,
         GAME
     };
+    
+    static FEHImage background{"Images/background.png"};
 
     ScreenState currentScreen = HOME;
 
@@ -32,6 +34,9 @@ namespace screens {
     inline void displayHomeScreen() {
         LCD.Clear();
         LCD.SetBackgroundColor(BLACK);
+
+        background.Draw(0, 0);
+
         LCD.SetFontColor(WHITE);
 
         utils::writeCentered("Welcome to the Game!", 160, 70, 1.0);
@@ -96,6 +101,7 @@ namespace screens {
         GameState game = GameState();
         while (1) { // Replace condition with when the timer is up
             bool can_move = false;
+            background.Draw(0, 0);
 
             renderer::drawBoard(game);
 

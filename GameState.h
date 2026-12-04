@@ -3,6 +3,7 @@
 #include "InGameTime.h"
 #include "Character.h"
 #include "Utils.h"
+#include "Order.h"
 
 class Crop;
 
@@ -40,6 +41,12 @@ class GameState {
 
         Item seedBins[height][width] = {};
 
+        Order activeOrders[3] = {
+            Order(0, 1, 0.0),
+            Order(1, 1, 0.0),
+            Order(2, 1, 0.0)
+        };
+
         Crop* crops[height][width] = {};
 
         GameState();
@@ -65,7 +72,7 @@ class GameState {
         /// @author Erin Kissick
         /// @brief Pick up the crop at the player's position if it exists
         /// @return True if something was successfully picked up, false otherwise
-        void pickUp();
+        void performAction();
 
         /// @author Erin Kissick
         /// @brief Plant a crop at the player's position if the player is holding seeds, the tile is dirt and no crop exists there

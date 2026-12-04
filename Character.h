@@ -67,6 +67,8 @@ class Character {
             return heldItem;
         }
 
+        /// @author Mack Mirosh
+        /// @return Returns the orientation of the character
         int getOrientation() {
             return orientation;
         }
