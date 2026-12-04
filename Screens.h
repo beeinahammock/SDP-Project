@@ -152,6 +152,8 @@ namespace screens {
             
             Sleep(10);
         }
+
+        currentScreen = HOME;
     }
 
     inline void handleClick(int clickX, int clickY) {
