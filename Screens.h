@@ -99,24 +99,47 @@ namespace screens {
         LCD.Clear();
         GameState game = GameState();
         InGameTime gameTime;
-        while (1) { // Replace condition with when the timer is up
+\        while (1) { // Replace condition with when the timer is up
+            game.update();
             bool can_move = false;
             background.Draw(0, 0);
 
             renderer::drawBoard(game);
+            renderer::drawCrops(game);
+
+            int oldx = game.player.getPosition().getXCoord();
+            int oldy = game.player.getPosition().getYCoord();
+
+            if (Keyboard.isPressed(KEY_Q)) {
+                game.waterCrop();
+            }
+
+            if (Keyboard.isPressed(KEY_E)) {
+                game.performAction();
+            }
 
             if (Keyboard.isPressed(KEY_W)) {
                 game.player.move(0,-1);
-            } else if (Keyboard.isPressed(KEY_A)) {
+            } 
+            
+            if (Keyboard.isPressed(KEY_A)) {
                 game.player.move(-1,0);
-            } else if (Keyboard.isPressed(KEY_S)) {
+            } 
+            
+            if (Keyboard.isPressed(KEY_S)) {
                 game.player.move(0,1);
-            } else if (Keyboard.isPressed(KEY_D)) {
+            } 
+            
+            if (Keyboard.isPressed(KEY_D)) {
                 game.player.move(1,0);
-            } else {
+            } 
+
+            if (game.player.getPosition().getXCoord() == oldx || game.player.getPosition().getYCoord() == oldy) {
                 game.player.updateSprite(game.player.orientation);
                 // ^ Every other action key will need to run this to draw the character
             }
+
+            utils::writeCentered("Held item: " + items::itemToString(game.player.getHeldItem()), 160, 10, 0.5);
 
             renderer::drawShadows(game);
 

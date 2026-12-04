@@ -23,16 +23,19 @@ namespace utils {
         return value;
     }
 
-    inline void writeCentered(const char* text, int centerX, int centerY,
-                   float scale = 1.0) {
-    LCD.SetFontScale(scale);
+    inline void writeCentered(const char* text, int centerX, int centerY, float scale = 1.0) {
+        LCD.SetFontScale(scale);
 
-    int width = strlen(text) * 12 * scale;
-    int height = 17 * scale;
+        int width = strlen(text) * 12 * scale;
+        int height = 17 * scale;
 
-    LCD.WriteAt(text, centerX - width/2, centerY - height/2);
+        LCD.WriteAt(text, centerX - width/2, centerY - height/2);
 
-    LCD.SetFontScale(1.0);
+        LCD.SetFontScale(1.0);
+    }
+
+    inline void writeCentered(const std::string& text, int centerX, int centerY, float scale = 1.0) {
+        writeCentered(text.c_str(), centerX, centerY, scale);
     }
 
     inline int randomInt(int min, int max) {
@@ -50,4 +53,6 @@ namespace utils {
 
     const int boardWidthPixels = boardWidthTiles * tileWidth; // 264
     const int boardHeightPixels = boardHeightTiles * tileHeight; // 144
+
+    const double gameDurationSeconds = 300.0; // 5 minutes
 }

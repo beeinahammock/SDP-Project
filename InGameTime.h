@@ -21,7 +21,9 @@ class InGameTime {
                 timeSinceGameStartSeconds += std::chrono::duration<double>(currentTime - lastTimeMark).count();
             }
             lastTimeMark = currentTime;
+            
         }
+
         double getNow() {
             return timeSinceGameStartSeconds;
         }

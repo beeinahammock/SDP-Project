@@ -18,6 +18,8 @@ class GameState {
 
         Character player = Character();
 
+        double oldTime = 0.0;
+
         InGameTime inGameTime = InGameTime();
 
         int sunLevels[height][width] = {
@@ -77,4 +79,8 @@ class GameState {
         /// @author Erin Kissick
         /// @brief Plant a crop at the player's position if the player is holding seeds, the tile is dirt and no crop exists there
         void plantCrop();
+
+        /// @author Erin Kissick
+        /// @brief Update the game state, including crop growth and order timers
+        void update();
 };
