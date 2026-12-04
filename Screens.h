@@ -6,6 +6,7 @@
 #include "Button.h"
 #include <string>
 #include "Character.h"
+#include "Render.h"
 
 namespace screens {
 
@@ -27,7 +28,6 @@ namespace screens {
 
     // Shared buttons
     Button backButton(10, 10, 70, 30, "Back");
-
 
     inline void displayHomeScreen() {
         LCD.Clear();
@@ -93,19 +93,23 @@ namespace screens {
     inline void startGame() {
         LCD.Clear();
         // Function to draw map goes here, move LCD.Clear() above into the draw map function
-        Character player;
+        GameState game = GameState();
         while (1) { // Replace condition with when the timer is up
             bool can_move = false;
 
+            renderer::drawBoard(game);
+
             if (Keyboard.isPressed(KEY_W)) {
-                can_move = player.move(0,-1);
+                can_move = game.player.move(0,-1);
             } else if (Keyboard.isPressed(KEY_A)) {
-                can_move = player.move(-1,0);
+                can_move = game.player.move(-1,0);
             } else if (Keyboard.isPressed(KEY_S)) {
-                can_move = player.move(0,1);
+                can_move = game.player.move(0,1);
             } else if (Keyboard.isPressed(KEY_D)) {
-                can_move = player.move(1,0);
+                can_move = game.player.move(1,0);
             }
+
+            renderer::drawShadows(game);
 
             if (can_move) {
                 LCD.Update();

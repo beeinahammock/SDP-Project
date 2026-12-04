@@ -7,25 +7,28 @@
 
 class Character {
     private:
-        TilePos position = TilePos::fromCoordinates(126, 70);
         // These will need to be replaced to be 24x24 of course
-        FEHImage playerUp{"playerUp.png"};
-        FEHImage playerDown{"playerDown.png"};
-        FEHImage playerLeft{"playerLeft.png"};
-        FEHImage playerRight{"playerRight.png"};
-
-        // item held - plant or plant seeds
+        FEHImage playerUp{"Images/playerUp.png"};
+        FEHImage playerDown{"Images/playerDown.png"};
+        FEHImage playerLeft{"Images/playerLeft.png"};
+        FEHImage playerRight{"Images/playerRight.png"};
         
-        int x = position.getXCoord();
-        int y = position.getYCoord();
+        int x = 126;
+        int y = 70;
+
         const int size=28, speed= 5; // Speed in pixels
         const int mapLeft = 20;
         const int mapTop = 10;
         const int mapRight = 300;
         const int mapBottom = 178;
         const int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
+
+        // Up, down, left, right are 0, 1, 2, 3 respectively
         int orientation = UP;
 
+        /// @author Mack Mirosh
+        /// @brief Updates the sprite based on the character's orientation
+        /// @param dir The direction the character is facing
         void updateSprite(int dir) {
             if (dir == UP) {
                 playerUp.Draw(x,y);
@@ -39,20 +42,40 @@ class Character {
         }
 
     public:
+        Item heldItem = Item::NONE;
+
+        /// @author Mack Mirosh
+        /// @brief Constructor for the Character class
         Character() {
             playerUp.Draw(x,y);
         }
 
-        TilePos getPosition() {
-            return position;
+        /// @author Erin Kissick
+        /// @brief Returns the position of the character in tile coordinates
+        /// @return TilePos object representing the character's position in tile coordinates
+        TilePos getPosition() const {
+            return TilePos::fromCoordinates(
+                x - mapLeft + size / 2,
+                y - mapTop + size / 2
+            );
         }
 
+        /// @author Erin Kissick
+        /// @brief Returns the item held by the character
+        /// @return Item object representing the item held by the character
         Item getHeldItem() {
-            // Placeholder implementation needa make this work please
-            return Item::KALE_SEEDS;
+            return heldItem;
         }
 
-        // Returns true if the position has changed, false if not (to avoid updating the LCD unncessarily)
+        int getOrientation() {
+            return orientation;
+        }
+
+        /// @author Mack Mirosh
+        /// @brief Returns true if the position has changed, false if not (to avoid updating the LCD unncessarily)
+        /// @param dx The change in x position
+        /// @param dy The change in y position
+        /// @return True if the position has changed, false if not
         bool move(int dx, int dy) {
             // Get new orientation based on what key pressed
             int oldOrientation = orientation;
@@ -66,13 +89,10 @@ class Character {
                 orientation = RIGHT;
             }
 
-            printf("Character position: (%d, %d)\n", x, y);
             // Character's new position does not go outside the map
             int newX = utils::clamp(x + dx*speed, mapLeft, mapRight - size);
             int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
-            position.setCoordinates(TilePos::fromCoordinates(newX, newY));
-            printf("Character new position: (%d, %d)\n", newX, newY);
-
+            
             // Does not update LCD if nothing needs to change
             if ((newX == x) && (newY == y) && (orientation == oldOrientation)) {
                 return false;

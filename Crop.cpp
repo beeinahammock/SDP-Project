@@ -1,156 +1,117 @@
 #pragma once
 #include "Position.h"
-#include "GameInfo.h"
+#include "GameState.h"
 #include "Nutrients.h"
 #include "CropStats.h"
+#include "Crop.h"
 
-class Crop {
-    protected:
-        CropStats stats;
+Crop::Crop(Item cropItem, CropStats stats, TilePos pos, GameState* gameState) :
+    cropItem(cropItem),
 
-        double growthProgress; // percentage of growth, 0.0 to 1.0
-        bool hasGrownOnce; // whether the crop has grown once, used to determine if it can be harvested again
+    stats(stats),
 
-        double lastTimeWatered; 
-        int sunLevel; // actual sun level at the crop's position
+    growthProgress(0.0), 
+    hasGrownOnce(false),
 
-        TilePos position;
+    lastTimeWatered(0.0), 
 
-        double timePlanted; // the time the crop was planted, used to calculate how long it has been growing
-        GameInfo* gameInfo; // pointer to the game info, so we can access the sun levels and other game data
-        
-    public:
-        Crop(CropStats stats, TilePos pos, GameInfo* gameInfo) :
-            stats(stats),
+    position(pos),
 
-            growthProgress(0.0), 
-            hasGrownOnce(false),
+    gameState(gameState)
+{
+    sunLevel = gameState->sunLevels[position.getTileY()][position.getTileX()]; // has to be done AFTER gameInfo is set, because findSunLevel uses gameInfo
+}
+/// @author Erin Kissick
+/// @brief Destructor for the Crop class. Cleans up the crop from the game state if it is still present.
+Crop::~Crop() {
+    int x = position.getTileX();
+    int y = position.getTileY();
 
-            lastTimeWatered(0.0), 
-            sunLevel(findSunLevel(pos)),
+    if (gameState != nullptr && gameState->getCrop(x, y) == this) {
+        gameState->setCrop(x, y, nullptr); // Clear the crop from the game info if it is still there
+    }
+}
 
-            position(pos),
+double Crop::getTimeUntilGrown() const { 
+    return stats.growTime; 
+}
 
-            gameInfo(gameInfo)
-        {}
-        
-        // destructor, virtual because derived classes need to tell the compiler to call crops destructor when they are destroyed
-        // because then we can have a collection of crops to organize the game memory
-        virtual ~Crop() {
-            int x = position.getTileX();
-            int y = position.getTileY();
+double Crop::getWaterReq() const {
+    return stats.waterReq;
+}
 
-            if (gameInfo != nullptr && gameInfo->getCrop(x, y) == this) {
-                gameInfo->setCrop(x, y, nullptr); // Clear the crop from the game info if it is still there
-            }
-        }
+bool Crop::getHasGrownOnce() const {
+    return hasGrownOnce;
+}
 
-        double getTimeUntilGrown() const { 
-            return stats.growTime; 
-        }
+double Crop::getGrowth() const {
+    return growthProgress;
+}
 
-        double getWaterReq() const {
-            return stats.waterReq;
-        }
+double Crop::timeSinceWatered(double timeNow) { // returns the number of seconds the crop has been unwatered past waterReq, if it is less than or equal to waterReq it returns 0
+    return (timeNow - lastTimeWatered) < stats.waterReq ? 0 : (timeNow - lastTimeWatered) - stats.waterReq;
+}
 
-        bool getHasGrownOnce() const {
-            return hasGrownOnce;
-        }
+void Crop::waterNow(double timeNow) {
+    lastTimeWatered = timeNow;
+}
 
-        double getGrowth() const {
-            return growthProgress;
-        }
+TilePos Crop::getPosition() { 
+    return position;
+}
 
-        double timeSinceWatered(double timeNow) { // returns the number of seconds the crop has been unwatered past waterReq, if it is less than or equal to waterReq it returns 0
-            return (timeNow - lastTimeWatered) < stats.waterReq ? 0 : (timeNow - lastTimeWatered) - stats.waterReq;
-        }
+double Crop::getGrowthMultiplier(double timeNow) {
+    double multiplier = stats.sunMultipliers[sunLevel];
 
-        void waterNow(double timeNow) {
-            lastTimeWatered = timeNow;
-        }
+    if (timeSinceWatered(timeNow) > 0) {
+        multiplier *= 0.5;
+    }
 
-        int findSunLevel(TilePos pos) {
-            return gameInfo->getSunLevel(pos.getTileX(), pos.getTileY());
-        };
+    return multiplier;
+}
 
-        // void move(const TilePos& newPos) {
-        //     position.set(newPos);
-        //     sunLevel = findSunLevel(position);
-        // }
+Item Crop::harvest(double timeNow) {
+    if (growthProgress < 1.0) {
+        return Item::NONE; // Not ready to harvest
+    }
 
-        TilePos getPosition() { 
-            return position;
-        }
+    Item item = cropItem;
 
-        double getGrowthMultiplier(double timeNow) {
-            double multiplier = stats.sunMultipliers[sunLevel];
+    if (stats.reHarvestTime > 0) {
+        // Regrowable crop
+        hasGrownOnce = true;
+        growthProgress = 0.0;
+        lastTimeWatered = timeNow;
+    } else {
+        // Non-regrowable crop
+        delete this;
+    }
 
-            if (timeSinceWatered(timeNow) > 0) {
-                multiplier *= 0.5;
-            }
+    return item;
+}
 
-            return multiplier;
-        }
+void Crop::update(double deltaTime, double timeNow) {
+    double growTime = (hasGrownOnce? stats.reHarvestTime : stats.growTime);
 
-        virtual bool harvest(double timeNow) {
-            if (growthProgress < 1.0) {
-                return false; // Not ready to harvest
-            }
+    growthProgress += (deltaTime / growTime) * getGrowthMultiplier(timeNow);
 
-            if (stats.reHarvestTime > 0) {
-                // Regrowable crop
-                hasGrownOnce = true;
-                growthProgress = 0.0;
-                lastTimeWatered = timeNow;
-            } else {
-                // Non-regrowable crop
-                delete this;
-            }
-
-            return true;
-        }
-        void update(double deltaTime, double timeNow) {
-            double growTime = (hasGrownOnce? stats.reHarvestTime : stats.growTime);
-
-            growthProgress += (deltaTime / growTime) * getGrowthMultiplier(timeNow);
-
-            growthProgress = utils::clamp(growthProgress, 0.0, 1.0);
-        }
-};
+    growthProgress = utils::clamp(growthProgress, 0.0, 1.0);
+}
 
 using namespace cropData;
 
-class Kale : public Crop {
-    public:
-        Kale(TilePos pos, GameInfo* gameInfo) : 
-            Crop(KALE, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
-        {}
-};
-
-class Soybean : public Crop {
-    public:
-        Soybean(TilePos pos, GameInfo* gameInfo) : 
-            Crop(SOYBEANS, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
-        {}
-};
-
-class Potato : public Crop {
-    public:
-        Potato(TilePos pos, GameInfo* gameInfo) : 
-            Crop(POTATOES, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
-        {}
-};
-
-class Pumpkin : public Crop {
-    public:
-        Pumpkin(TilePos pos, GameInfo* gameInfo) : 
-            Crop(PUMPKINS, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
-        {}
-};
-
-class Raspberries : public Crop {
-    public:
-        Raspberries(TilePos pos, GameInfo* gameInfo) : 
-            Crop(RASPBERRIES, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
-        {}
-};
+Kale::Kale(TilePos pos, GameState* gameInfo) : 
+    Crop(Item::KALE, KALE, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
+{}
+Soybean::Soybean(TilePos pos, GameState* gameInfo) : 
+    Crop(Item::SOYBEANS, SOYBEANS, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
+{}
+Potato::Potato(TilePos pos, GameState* gameInfo) : 
+    Crop(Item::POTATOES, POTATOES, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
+{}
+Pumpkin::Pumpkin(TilePos pos, GameState* gameInfo) : 
+    Crop(Item::PUMPKINS, PUMPKINS, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
+{}
+Raspberries::Raspberries(TilePos pos, GameState* gameInfo) : 
+    Crop(Item::RASPBERRIES, RASPBERRIES, pos, gameInfo) // timeUntilGrown, waterReq, sunReq, harvestAmt
+{}

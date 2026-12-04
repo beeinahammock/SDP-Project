@@ -71,14 +71,14 @@ class TilePos : public Position {
         // static variables are shared across all instances of the class, and they are initialized only once
         // static variables "belong" to the class, not to any specific instance of the class
         
-        static const int boundX = 280;
-        static const int boundY = 168;
+        static const int boundX = utils::boardWidthPixels;
+        static const int boundY = utils::boardHeightPixels;
 
-        static const int tileWidth = 28;
-        static const int tileHeight = 28;
+        static const int tileWidth = utils::tileWidth;
+        static const int tileHeight = utils::tileHeight;
 
-        static const int boardOffsetX = 20;
-        static const int boardOffsetY = 10;
+        static const int boardOffsetX = utils::gameBoardOffsetX;
+        static const int boardOffsetY = utils::gameBoardOffsetY;
 
         TilePos(int x, int y) : Position(x, y, boundX, boundY) {}
     public:
