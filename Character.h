@@ -7,7 +7,6 @@
 
 class Character {
     private:
-        // These will need to be replaced to be 24x24 of course
         FEHImage playerUp{"Images/playerUp.png"};
         FEHImage playerDown{"Images/playerDown.png"};
         FEHImage playerLeft{"Images/playerLeft.png"};
@@ -16,13 +15,14 @@ class Character {
         int x = utils::boardWidthPixels;
         int y = utils::boardHeightPixels;
 
-        const int size=28, speed= 5; // Speed in pixels
+        const int size=24, speed= 3; // Speed in pixels
         const int mapLeft = utils::gameBoardOffsetX;
         const int mapTop = utils::gameBoardOffsetY;
         const int mapRight = utils::boardWidthPixels + utils::gameBoardOffsetX;
         const int mapBottom = utils::boardHeightPixels + utils::gameBoardOffsetY;
         const int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
 
+    public:
         // Up, down, left, right are 0, 1, 2, 3 respectively
         int orientation = UP;
 
@@ -41,7 +41,6 @@ class Character {
             }
         }
 
-    public:
         Item heldItem = Item::NONE;
 
         /// @author Mack Mirosh
@@ -72,13 +71,11 @@ class Character {
         }
 
         /// @author Mack Mirosh
-        /// @brief Returns true if the position has changed, false if not (to avoid updating the LCD unncessarily)
+        /// @brief Moves the character
         /// @param dx The change in x position
         /// @param dy The change in y position
-        /// @return True if the position has changed, false if not
-        bool move(int dx, int dy) {
+        void move(int dx, int dy) {
             // Get new orientation based on what key pressed
-            int oldOrientation = orientation;
             if (dy < 0) {
                 orientation = UP;
             } else if (dy > 0) {
@@ -90,22 +87,13 @@ class Character {
             }
 
             // Character's new position does not go outside the map
+            // Later add to this for diagonal movement?
             int newX = utils::clamp(x + dx*speed, mapLeft, mapRight - size);
             int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
-            
-            // Does not update LCD if nothing needs to change
-            if ((newX == x) && (newY == y) && (orientation == oldOrientation)) {
-                return false;
-            }
 
-            //Erase old location
-            LCD.SetFontColor(BLACK);
-            LCD.FillRectangle(x, y, size, size);
             //Update coordinates and draw new
             x = newX;
             y = newY;
             updateSprite(orientation);
-
-            return true;
         }
 };

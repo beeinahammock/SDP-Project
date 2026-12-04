@@ -92,28 +92,25 @@ namespace screens {
 
     inline void startGame() {
         LCD.Clear();
-        // Function to draw map goes here, move LCD.Clear() above into the draw map function
         GameState game = GameState();
+        InGameTime gameTime;
         while (1) { // Replace condition with when the timer is up
-            bool can_move = false;
-
             renderer::drawBoard(game);
 
             if (Keyboard.isPressed(KEY_W)) {
-                can_move = game.player.move(0,-1);
+                game.player.move(0,-1);
             } else if (Keyboard.isPressed(KEY_A)) {
-                can_move = game.player.move(-1,0);
+                game.player.move(-1,0);
             } else if (Keyboard.isPressed(KEY_S)) {
-                can_move = game.player.move(0,1);
+                game.player.move(0,1);
             } else if (Keyboard.isPressed(KEY_D)) {
-                can_move = game.player.move(1,0);
+                game.player.move(1,0);
+            } else {
+                game.player.updateSprite(game.player.orientation);
+                // ^ Every other action key will need to run this to draw the character
             }
 
             renderer::drawShadows(game);
-
-            if (can_move) {
-                LCD.Update();
-            }
 
             LCD.Update();
             
