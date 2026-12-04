@@ -4,6 +4,7 @@
 // keeping track of in game time so you can pause the game and things wont keep happening
 class InGameTime {
     private:
+        int gameLength = utils::gameDurationSeconds;
         double timeSinceGameStartSeconds;
         std::chrono::steady_clock::time_point lastTimeMark;
 
@@ -22,6 +23,21 @@ class InGameTime {
             }
             lastTimeMark = currentTime;
             
+        }
+
+        int getTimeLeft() {
+            return gameLength - (int)timeSinceGameStartSeconds;
+        }
+
+        inline void formatTime(int secondsLeft, char timerText[]) {
+            int minutes = secondsLeft / 60;
+            int seconds = secondsLeft % 60;
+
+            timerText[0] = '0' + minutes;
+            timerText[1] = ':';
+            timerText[2] = '0' + seconds / 10;
+            timerText[3] = '0' + seconds % 10;
+            timerText[4] = '\0';
         }
 
         double getNow() {

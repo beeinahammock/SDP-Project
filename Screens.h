@@ -98,14 +98,19 @@ namespace screens {
     inline void startGame() {
         LCD.Clear();
         GameState game = GameState();
-        InGameTime gameTime;
-\        while (1) { // Replace condition with when the timer is up
+        while (game.inGameTime.getTimeLeft() > 0) { // Replace condition with when the timer is up
             game.update();
             bool can_move = false;
             background.Draw(0, 0);
 
             renderer::drawBoard(game);
             renderer::drawCrops(game);
+            // Draw timer
+            char timerText[6];
+            game.inGameTime.formatTime(game.inGameTime.getTimeLeft(), timerText);
+            LCD.SetFontScale(0.5);
+            LCD.WriteAt(timerText, 46, 10);
+            LCD.SetFontScale(1);
 
             int oldx = game.player.getPosition().getXCoord();
             int oldy = game.player.getPosition().getYCoord();
