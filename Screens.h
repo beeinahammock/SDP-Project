@@ -99,7 +99,7 @@ namespace screens {
         LCD.Clear();
         GameState game = GameState();
         InGameTime gameTime;
-\        while (1) { // Replace condition with when the timer is up
+        while (1) { // Replace condition with when the timer is up
             game.update();
             bool can_move = false;
             background.Draw(0, 0);

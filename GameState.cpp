@@ -82,6 +82,7 @@ void GameState::performAction() {
         player.heldItem = Item::NONE; 
     } else { // holding crop
         if (player.getOrientation() == 1 && playerPos.getTileY() == height - 1) { // facing down in the last row
+            // breaks game rn
             player.heldItem = Item::NONE; // Clear the player's held item
             int orderNumber = 0; // Initialize the order number
             if (playerPos.getTileX() < 3) {
@@ -106,7 +107,10 @@ void GameState::performAction() {
 void GameState::update() {
     inGameTime.update(); // Update the in-game time
 
-    double deltaTime = oldTime - inGameTime.getNow(); // Calculate the time elapsed since the last update
+    std::cout << "Time: " << inGameTime.getNow() << std::endl; // Print the current in-game time for debugging
+
+    double deltaTime = inGameTime.getNow() - oldTime; // Calculate the time elapsed since the last update
+    std::cout << "Delta Time: " << deltaTime << std::endl; // Print the delta time for debugging
     double currentTime = inGameTime.getNow();
 
     // Update all crops
