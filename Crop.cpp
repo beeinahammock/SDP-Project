@@ -84,6 +84,7 @@ Item Crop::harvest(double timeNow) {
         lastTimeWatered = timeNow;
     } else {
         // Non-regrowable crop
+        // breaks game rn
         delete this;
     }
 

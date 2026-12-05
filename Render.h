@@ -66,7 +66,6 @@ namespace renderer {
                         }
                     }
                 } else {
-                    std::cout << "No crop at position\n";
                 }
             }
         }
@@ -89,7 +88,6 @@ namespace renderer {
                     raspberries.Draw(46 + 0 * 24, 24 + i * 24);
                     break;
                 default:
-                    std::cout << "Drawing nothin\n";
                     break;
             }
 
