@@ -11,6 +11,10 @@ class Character {
         FEHImage playerDown{"Images/playerDown.png"};
         FEHImage playerLeft{"Images/playerLeft.png"};
         FEHImage playerRight{"Images/playerRight.png"};
+        FEHImage playerUpRight{"Images/playerUpRight.png"};
+        FEHImage playerDownRight{"Images/playerDownRight.png"};
+        FEHImage playerUpLeft{"Images/playerUpLeft.png"};
+        FEHImage playerDownLeft{"Images/playerDownLeft.png"};
         
         int x = utils::boardWidthPixels;
         int y = utils::boardHeightPixels;
@@ -20,7 +24,7 @@ class Character {
         const int mapTop = utils::gameBoardOffsetY;
         const int mapRight = utils::boardWidthPixels + utils::gameBoardOffsetX;
         const int mapBottom = utils::boardHeightPixels + utils::gameBoardOffsetY;
-        const int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
+        const int UP=0, DOWN=1, LEFT=2, RIGHT=3, UPRIGHT=4, UPLEFT=5, DOWNRIGHT=6, DOWNLEFT=7;
 
     public:
         // Up, down, left, right are 0, 1, 2, 3 respectively
@@ -38,6 +42,19 @@ class Character {
                 playerLeft.Draw(x,y);
             } else {
                 playerRight.Draw(x,y);
+            }
+        }
+
+        // This function is seperate from updateSprite to reduce the if statements checked
+        void updateSpriteDiag(int dir) {
+            if (dir == UPRIGHT) {
+                playerUpRight.Draw(x,y);
+            } else if (dir == DOWNRIGHT) {
+                playerDownRight.Draw(x,y);
+            } else if (dir == UPLEFT) {
+                playerUpLeft.Draw(x,y);
+            } else {
+                playerDownLeft.Draw(x,y);
             }
         }
 
@@ -97,5 +114,50 @@ class Character {
             x = newX;
             y = newY;
             updateSprite(orientation);
+        }
+
+        /// @author Mack Mirosh
+        /// @brief Moves the character diagonally
+        void moveDiag(int dx, int dy) {
+            if (dy < 0 && dx < 0) {
+                orientation = UPLEFT;
+            } else if (dy > 0 && dx < 0) {
+                orientation = DOWNLEFT;
+            } else if (dy < 0 && dx > 0) {
+                orientation = UPRIGHT;
+            } else if (dy > 0 && dx > 0) {
+                orientation = DOWNRIGHT;
+            }
+
+            int newX = utils::clamp(x + dx*speed, mapLeft, mapRight - size);
+            int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
+
+            x = newX;
+            y = newY;
+            updateSpriteDiag(orientation);
+        }
+
+        /// @author Mack Mirosh
+        /// @brief Controls movement logic and prevents illegal movement like left and right at the same time
+        void checkForMovement(bool a, bool b, bool c, bool d, bool e, bool f, bool g, bool h) {
+            // a = W, b = A, c = S, d = D, e = W&A, f = W&D, g = S&A, h = S&D
+            if (e && !c && !d) {
+                moveDiag(-1, -1);
+            } else if (f && !b && !c) {
+                moveDiag(1, -1);
+            } else if (g && !a && !d) {
+                moveDiag(-1, 1);
+            } else if (h && !a && !b) {
+                moveDiag(1, 1);
+            }
+            else if (a && !b && !c && !d) {
+                move(0, -1);
+            } else if (b && !a && !c && !d) {
+                move(-1, 0);
+            } else if (c && !a && !b && !d) {
+                move(0, 1);
+            } else if (d && !a && !b && !c) {
+                move(1, 0);
+            }
         }
 };
