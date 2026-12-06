@@ -123,25 +123,18 @@ namespace screens {
                 game.performAction();
             }
 
-            if (Keyboard.isPressed(KEY_W)) {
-                game.player.move(0,-1);
-            } 
-            
-            if (Keyboard.isPressed(KEY_A)) {
-                game.player.move(-1,0);
-            } 
-            
-            if (Keyboard.isPressed(KEY_S)) {
-                game.player.move(0,1);
-            } 
-            
-            if (Keyboard.isPressed(KEY_D)) {
-                game.player.move(1,0);
-            } 
+            game.player.checkForMovement(Keyboard.isPressed(KEY_W),
+            Keyboard.isPressed(KEY_A),
+            Keyboard.isPressed(KEY_S),
+            Keyboard.isPressed(KEY_D),
+            Keyboard.isPressed({KEY_W, KEY_A}),
+            Keyboard.isPressed({KEY_W, KEY_D}),
+            Keyboard.isPressed({KEY_S, KEY_A}),
+            Keyboard.isPressed({KEY_S, KEY_D}));
 
-            if (game.player.getPosition().getXCoord() == oldx || game.player.getPosition().getYCoord() == oldy) {
+            // Draws the character sprite from last frame if player does not move
+            if (game.player.getPosition().getXCoord() == oldx && game.player.getPosition().getYCoord() == oldy && !Keyboard.areAnyPressed()) {
                 game.player.updateSprite(game.player.orientation);
-                // ^ Every other action key will need to run this to draw the character
             }
 
             utils::writeCentered("Held item: " + items::itemToString(game.player.getHeldItem()), 160, 10, 0.5);
