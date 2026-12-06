@@ -19,27 +19,33 @@ namespace screens {
     };
     
     static FEHImage background{"Images/background.png"};
+    static FEHImage welcomePanel{"Images/welcome_panel.png"};
+    static FEHImage countdownPanel{"Images/countdown_panel.png"};
+    static FEHImage scorePanel{"Images/score_panel.png"};
 
     ScreenState currentScreen = HOME;
 
     int highScore = 0;
 
     // Home screen buttons
-    Button startButton(110, 105, 100, 25, "Start!");
-    Button statsButton(110, 135, 100, 25, "Stats");
-    Button creditsButton(110, 165, 100, 25, "Credits");
-    Button rulesButton(110, 195, 100, 25, "Rules");
+    constexpr unsigned int homeButtonGreen = 0x3C6545;
+    Button startButton(110, 105, 100, 25, "Start!", 1.0, homeButtonGreen);
+    Button statsButton(110, 135, 100, 25, "Stats", 1.0, homeButtonGreen);
+    Button creditsButton(110, 165, 100, 25, "Credits", 1.0, homeButtonGreen);
+    Button rulesButton(110, 195, 100, 25, "Rules", 1.0, homeButtonGreen);
 
     // Shared buttons
-    Button backButton(10, 10, 70, 30, "Back");
+    Button backButton(10, 10, 58, 16, "Back", 0.5);
+    Button gameBackButton(10, 4, 58, 16, "Back", 0.5);
 
     inline void displayHomeScreen() {
         LCD.Clear();
         LCD.SetBackgroundColor(BLACK);
 
         background.Draw(0, 0);
+        welcomePanel.Draw(22, 51);
 
-        LCD.SetFontColor(WHITE);
+        LCD.SetFontColor(Button::gold);
 
         utils::writeCentered("Welcome to Overgrown!", 160, 70, 1.0);
 
@@ -63,19 +69,9 @@ namespace screens {
 
 
     inline void displayRulesScreen() {
+        static FEHImage instructions{"Images/instructions.png"};
         LCD.Clear();
-        LCD.SetFontColor(WHITE);
-
-        utils::writeCentered("Instructions", 210, 20, 1.0);
-        utils::writeCentered("you are a gardener and your plants grow super fast!",
-                             160, 100, 0.5);
-        utils::writeCentered("grow plants by watering them and fill your orders.",
-                             160, 120, 0.5);
-        utils::writeCentered("harvest them when they are ready to score points!",
-                             160, 140, 0.5);
-        utils::writeCentered("use WASD to move, q to water and e for action,",
-                             160, 160, 0.5);
-
+        instructions.Draw(0, 0);
         backButton.draw();
     }
 
@@ -97,6 +93,11 @@ namespace screens {
         LCD.Clear();
         GameState game = GameState();
         while (game.inGameTime.getTimeLeft() > 0) { // Replace condition with when the timer is up
+            int clickX = 0, clickY = 0;
+            if (LCD.Touch(&clickX, &clickY, false) && gameBackButton.isClicked(clickX, clickY)) {
+                break;
+            }
+
             game.update();
 
             if (game.currentPoints > highScore) {
@@ -108,11 +109,25 @@ namespace screens {
 
             renderer::drawBoard(game);
             renderer::drawCrops(game);
+            
+            // draw the countdown and score backdrop panels
+            countdownPanel.Draw(utils::gameBoardOffsetX + 50 - 16, 4);
+            scorePanel.Draw(252, 4);
+
+            // Set font color and scale for the timer and score
+            LCD.SetFontColor(0xF8D56B);
+            LCD.SetFontScale(0.5);
+
             // Draw timer
             char timerText[6];
             game.inGameTime.formatTime(game.inGameTime.getTimeLeft(), timerText);
-            LCD.SetFontScale(0.5);
-            LCD.WriteAt(timerText, utils::gameBoardOffsetX, 10);
+            LCD.WriteAt(timerText, utils::gameBoardOffsetX + 50, 6);
+
+            // Draw score
+            LCD.WriteAt(game.currentPoints, 272, 6);
+
+            // reset font color and scale
+            LCD.SetFontColor(BLACK);
             LCD.SetFontScale(1);
 
             int oldx = game.player.getPosition().getXCoord();
@@ -140,9 +155,10 @@ namespace screens {
                 game.player.updateSprite(game.player.orientation);
             }
 
-            utils::writeCentered("Held item: " + items::itemToString(game.player.getHeldItem()), 160, 10, 0.5);
-
+            utils::writeCentered("Held item: " + items::itemToString(game.player.getHeldItem()), 168, 10, 0.5);
+            
             renderer::drawShadows(game);
+            gameBackButton.draw();
 
             LCD.Update();
             

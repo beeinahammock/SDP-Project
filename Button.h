@@ -9,11 +9,13 @@ class Button {
         unsigned int backgroundColor;
         unsigned int fontColor;
     public:
+        static constexpr unsigned int gold = 0xF8D56B;
+
         Button(int x, int y, int width, int height, 
             const char* text = "", 
             double textSize = 1.0, 
-            unsigned int backgroundColor = WHITE, 
-            unsigned int fontColor = BLACK): 
+            unsigned int backgroundColor = 0x324A38,
+            unsigned int fontColor = gold):
                 x(x), y(y), width(width), height(height), 
                 text(text), 
                 textSize(textSize), 
@@ -25,7 +27,9 @@ class Button {
             LCD.SetFontColor(backgroundColor);
             LCD.FillRectangle(x, y, width, height);
             LCD.SetFontColor(fontColor);
-            utils::writeCentered(text.c_str(), x + width / 2, y + height / 2, textSize);
+            LCD.DrawRectangle(x, y, width, height);
+            // LCD text has extra padding above the visible glyphs.
+            utils::writeCentered(text.c_str(), x + width / 2, y + height / 2 - 2, textSize);
         }
 
         bool isClicked(int clickX, int clickY) {
