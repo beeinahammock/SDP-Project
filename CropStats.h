@@ -1,5 +1,6 @@
 #pragma once
 #include "Nutrients.h"
+#include "Item.h"
 
 /// @brief Contains statistics for a crop, including grow time, re-harvest time, water requirement, sun multipliers, and nutrient content.
 /// @brief sunMultipliers is an array of three doubles representing the growth multiplier for shaded, partial sun, and full sun conditions.

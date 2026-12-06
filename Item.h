@@ -1,4 +1,5 @@
 #pragma once
+#include <iostream>
 
 /// @author Erin Kissick
 /// @brief Enumeration representing everything the player can hold, including crops, seeds, and an empty state.
@@ -55,4 +56,16 @@ namespace items {
             default: return "Unknown Item";
         }
     }
+
+    // /// @return the nutrients of the given crop
+    // Nutrients getNutrients(Item crop) {
+    //     switch (crop) {
+    //         case Item::KALE: return nutrientData::KALE;
+    //         case Item::SOYBEANS: return nutrientData::SOYBEANS;
+    //         case Item::POTATOES: return nutrientData::POTATOES;
+    //         case Item::PUMPKINS: return nutrientData::PUMPKINS;
+    //         case Item::RASPBERRIES: return nutrientData::RASPBERRIES;
+    //         default: return Nutrients{0,0,0,0,0}; // Not a valid crop
+    //     }
+    // }
 }

@@ -6,6 +6,10 @@
 			"label": "custom-build",
 			"type": "shell",
 			"command": "mingw32-make",
+			"args": ["-C", "simulator_libraries", "EXEC=game-vscode.exe"],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
 			// "problemMatcher": [],
 			// "detail": "CMake template configure task",
 			"group": {

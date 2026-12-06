@@ -42,7 +42,7 @@ namespace utils {
         return min + Random.RandInt() % (max - min + 1);
     }
 
-    const int gameBoardOffsetX = 46;
+    const int gameBoardOffsetX = 56;
     const int gameBoardOffsetY = 24;
 
     const int tileWidth = 24;

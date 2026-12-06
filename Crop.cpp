@@ -13,7 +13,7 @@ Crop::Crop(Item cropItem, CropStats stats, TilePos pos, GameState* gameState) :
     growthProgress(0.0), 
     hasGrownOnce(false),
 
-    lastTimeWatered(0.0), 
+    lastTimeWatered(gameState->inGameTime.getNow()),
 
     position(pos),
 
@@ -54,6 +54,10 @@ double Crop::timeSinceWatered(double timeNow) { // returns the number of seconds
 
 void Crop::waterNow(double timeNow) {
     lastTimeWatered = timeNow;
+}
+
+double Crop::getWaterFraction(double timeNow) const {
+    return utils::clamp(1.0 - (timeNow - lastTimeWatered) / stats.waterReq, 0.0, 1.0);
 }
 
 TilePos Crop::getPosition() { 

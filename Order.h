@@ -7,8 +7,10 @@
 class Order {
     private:
         double timeLeft;
-        Nutrients nutrients;
+        Nutrients targetNutrients;
+        Nutrients currentNutrients = {0, 0, 0, 0, 0};
         int orderId;
+        int pointMultiplier = 0; // 1 for easy, 2 for medium, 3 for hard
 
         inline Nutrients pickRandomCropNutrients() {
             int cropType = utils::randomInt(0, 4);
@@ -25,6 +27,7 @@ class Order {
     public:
         // 1 - easy, 2 - medium, 3 - hard
         Order(int orderId, int difficulty, double gameProgress) : orderId(orderId) {
+            pointMultiplier += (difficulty - 1); // Set the point multiplier based on the difficulty level
             Nutrients nutrients = {0, 0, 0, 0, 0};
 
             int cropsRequired = utils::randomInt(difficulty, difficulty + 1);
@@ -34,7 +37,7 @@ class Order {
                 nutrients += pickRandomCropNutrients();
             }
 
-            this->nutrients = nutrients;
+            this->targetNutrients = nutrients;
 
             if (gameProgress < 0.5) {
                 this->timeLeft = 90.0; // 30 seconds for early game
@@ -43,12 +46,35 @@ class Order {
             }
         }
 
+        int getPointsOwed() const {
+        
+            int points = 100;
+            points += pointMultiplier * 50; // Add points based on difficulty level
+
+            if (timeLeft < 0) {
+                points -= 50; // No points if the order is late
+            }
+            return points;
+        }
+
         double getTimeLeft() const {
             return timeLeft;
         }
 
         Nutrients getNutrients() const {
-            return nutrients;
+            return targetNutrients;
+        }
+
+        Nutrients getCurrentNutrients() const {
+            return currentNutrients;
+        }
+
+        void addToOrder(const Nutrients& additionalNutrients) {
+            currentNutrients += additionalNutrients;
+        }
+
+        bool isComplete() const {
+            return currentNutrients >= targetNutrients;
         }
 
         void updateTime(double deltaTime) {

@@ -67,6 +67,8 @@ public:
     /// @return Time since the crop was last watered, in seconds.
     double timeSinceWatered(double timeNow);
 
+    double getWaterFraction(double timeNow) const;
+
     /// @author Erin Kissick
     /// @brief Updates the last time the crop was watered to the current time.
     /// @param timeNow Current time from active gameState

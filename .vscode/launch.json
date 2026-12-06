@@ -9,6 +9,9 @@
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/game",
+            "windows": {
+                "program": "${workspaceFolder}/game-vscode.exe"
+            },
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "custom-build"
         }

@@ -16,7 +16,7 @@ class Character {
         FEHImage playerUpLeft{"Images/playerUpLeft.png"};
         FEHImage playerDownLeft{"Images/playerDownLeft.png"};
         
-        int x = utils::boardWidthPixels;
+        int x = utils::gameBoardOffsetX + 218;
         int y = utils::boardHeightPixels;
 
         const int size=24, speed= 3; // Speed in pixels

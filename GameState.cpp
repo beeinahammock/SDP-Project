@@ -1,10 +1,11 @@
 #pragma once
+#include <iostream>
 #include "Position.h"
 #include "InGameTime.h"
 #include "Character.h"
 #include "Crop.h"
 #include "GameState.h"
-
+#include "CropStats.h"
 
 class Character;
 
@@ -31,7 +32,7 @@ void GameState::setCrop(int x, int y, Crop* crop) {
     if (crop != nullptr && getCrop(x, y) != nullptr) {
         return;
     }
-    
+
     crops[y][x] = crop;
 }
 
@@ -87,22 +88,18 @@ void GameState::performAction() {
         player.heldItem = Item::NONE; 
     } else { // holding crop
         if (player.getOrientation() == 1 && playerPos.getTileY() == height - 1) { // facing down in the last row
-            // breaks game rn
-            player.heldItem = Item::NONE; // Clear the player's held item
+
             int orderNumber = 0; // Initialize the order number
-            if (playerPos.getTileX() < 3) {
+            if (playerPos.getTileX() < 4) {
                 orderNumber = 0; // First order
-            } else if (playerPos.getTileX() < 8) {
+            } else if (playerPos.getTileX() < 7) {
                 orderNumber = 1; // Second order
-            } else {
+            } else if (playerPos.getTileX() < 10){
                 orderNumber = 2; // Third order
             }
-            // this needs to be in update when we check if the order is complete, but for now we will just delete it when the player delivers it
-            double gameProgress = inGameTime.getNow() / utils::gameDurationSeconds; // Update game progress based on time
-            int random = utils::randomInt(0, 2);
-            int difficulty = utils::clamp(static_cast<int>(gameProgress * 3) + (random - 1), 1, 3); // Add a small random factor to game progress
-            activeOrders[orderNumber] = Order(orderNumber, difficulty, gameProgress); // get a new order based on the current game progress and difficulty
-
+            std::cout << "Adding to order " << orderNumber; // Debugging output
+            activeOrders[orderNumber].addToOrder(nutrientData::getNutrients(player.heldItem)); // Add the nutrients of the held item to the order
+            player.heldItem = Item::NONE; // Clear the player's held item
             return; // Successfully placed an item
         }
     }
@@ -113,11 +110,24 @@ void GameState::performAction() {
 void GameState::update() {
     inGameTime.update(); // Update the in-game time
 
-    std::cout << "Time: " << inGameTime.getNow() << std::endl; // Print the current in-game time for debugging
+    // std::cout << "Time: " << inGameTime.getNow() << std::endl; // Print the current in-game time for debugging
 
     double deltaTime = inGameTime.getNow() - oldTime; // Calculate the time elapsed since the last update
-    std::cout << "Delta Time: " << deltaTime << std::endl; // Print the delta time for debugging
+    // std::cout << "Delta Time: " << deltaTime << std::endl; // Print the delta time for debugging
     double currentTime = inGameTime.getNow();
+        // Update all orders
+    for (int i = 0; i < 3; ++i) {
+        activeOrders[i].updateTime(deltaTime);
+
+        if (activeOrders[i].isComplete()) {
+            currentPoints += activeOrders[i].getPointsOwed(); // Add points for the completed order
+
+            double gameProgress = inGameTime.getNow() / utils::gameDurationSeconds; // Update game progress based on time
+            int random = utils::randomInt(0, 2);
+            int difficulty = utils::clamp(static_cast<int>(gameProgress * 3) + (random - 1), 1, 3); // Add a small random factor to game progress
+            activeOrders[i] = Order(i, difficulty, gameProgress); // get a new order based on the current game progress and difficulty
+        }
+    }
 
     // Update all crops
     for (int y = 0; y < height; ++y) {
@@ -129,41 +139,5 @@ void GameState::update() {
         }
     }
 
-    // Update all orders
-    for (int i = 0; i < 3; ++i) {
-        activeOrders[i].updateTime(deltaTime);
-    }
-
     oldTime = currentTime; // Update the old time for the next update cycle
 }
-
-// void GameState::plantCrop() {
-//     TilePos playerPos = player.getPosition(); 
-//     Item itemToPlant = player.getHeldItem();
-
-//     if (!items::isSeed(itemToPlant)) return; // Only plant if the player is holding a seed
-
-//     Crop* crop = getCrop(playerPos.getTileX(), playerPos.getTileY());
-    
-//     if (crop || !isDirt[playerPos.getTileX()][playerPos.getTileY()]) return; // either a crop already exists or the tile is not dirt, so we cannot plant here
-    
-//     switch (itemToPlant) {
-//     case Item::KALE_SEEDS:
-//         setCrop(playerPos.getTileX(), playerPos.getTileY(), new Kale(playerPos, this));
-//         break;
-//     case Item::SOYBEAN_SEEDS:
-//         setCrop(playerPos.getTileX(), playerPos.getTileY(), new Soybean(playerPos, this));
-//         break;
-//     case Item::POTATO_SEEDS:
-//         setCrop(playerPos.getTileX(), playerPos.getTileY(), new Potato(playerPos, this));
-//         break;
-//     case Item::PUMPKIN_SEEDS:
-//         setCrop(playerPos.getTileX(), playerPos.getTileY(), new Pumpkin(playerPos, this));
-//         break;
-//     case Item::RASPBERRY_SEEDS:
-//         setCrop(playerPos.getTileX(), playerPos.getTileY(), new Raspberries(playerPos, this));
-//         break;
-//     }
-// }
-
-

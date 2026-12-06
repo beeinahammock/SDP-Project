@@ -109,7 +109,7 @@ namespace screens {
             char timerText[6];
             game.inGameTime.formatTime(game.inGameTime.getTimeLeft(), timerText);
             LCD.SetFontScale(0.5);
-            LCD.WriteAt(timerText, 46, 10);
+            LCD.WriteAt(timerText, utils::gameBoardOffsetX, 10);
             LCD.SetFontScale(1);
 
             int oldx = game.player.getPosition().getXCoord();

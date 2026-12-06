@@ -86,7 +86,7 @@ class TilePos : public Position {
         static TilePos fromCoordinates(int x, int y) { return TilePos(x, y); }
 
         ScreenPos toScreenPos() const {
-            return ScreenPos((getXCoord() * tileWidth) + boardOffsetX, (getYCoord() * tileHeight) + boardOffsetY);
+            return ScreenPos(getXCoord() + boardOffsetX, getYCoord() + boardOffsetY);
         }
         
         // these have to divide by tileWidth and tileHeight, which are in pixels.
