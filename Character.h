@@ -4,18 +4,16 @@
 #include "Position.h"
 #include "Item.h"
 #include "FEHImages.h"
+#include <string>
 
 class Character {
     private:
-        FEHImage playerUp{"Images/playerUp.png"};
-        FEHImage playerDown{"Images/playerDown.png"};
-        FEHImage playerLeft{"Images/playerLeft.png"};
-        FEHImage playerRight{"Images/playerRight.png"};
-        FEHImage playerUpRight{"Images/playerUpRight.png"};
-        FEHImage playerDownRight{"Images/playerDownRight.png"};
-        FEHImage playerUpLeft{"Images/playerUpLeft.png"};
-        FEHImage playerDownLeft{"Images/playerDownLeft.png"};
+        // The order of these matters to load all the sprites
+        static const int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, UPRIGHT = 4, UPLEFT = 5;
+        static const int DOWNRIGHT = 6, DOWNLEFT = 7, NUM_SPRITE_SETS = 11, NUM_DIRS = 8;
+        FEHImage sprites[NUM_SPRITE_SETS][NUM_DIRS];
         
+        // Player position when game starts
         int x = utils::gameBoardOffsetX + 218;
         int y = utils::boardHeightPixels;
 
@@ -25,46 +23,37 @@ class Character {
         const int mapTop = utils::gameBoardOffsetY;
         const int mapRight = utils::boardWidthPixels + utils::gameBoardOffsetX;
         const int mapBottom = utils::boardHeightPixels + utils::gameBoardOffsetY;
-        const int UP=0, DOWN=1, LEFT=2, RIGHT=3, UPRIGHT=4, UPLEFT=5, DOWNRIGHT=6, DOWNLEFT=7;
 
     public:
-        // Up, down, left, right are 0, 1, 2, 3 respectively
         int orientation = UP;
-
-        /// @author Mack Mirosh
-        /// @brief Updates the sprite based on the character's orientation
-        /// @param dir The direction the character is facing
-        void updateSprite(int dir) {
-            if (dir == UP) {
-                playerUp.Draw(x,y);
-            } else if (dir == DOWN) {
-                playerDown.Draw(x,y);
-            } else if (dir == LEFT) {
-                playerLeft.Draw(x,y);
-            } else {
-                playerRight.Draw(x,y);
-            }
-        }
-
-        // This function is seperate from updateSprite to reduce the if statements checked
-        void updateSpriteDiag(int dir) {
-            if (dir == UPRIGHT) {
-                playerUpRight.Draw(x,y);
-            } else if (dir == DOWNRIGHT) {
-                playerDownRight.Draw(x,y);
-            } else if (dir == UPLEFT) {
-                playerUpLeft.Draw(x,y);
-            } else {
-                playerDownLeft.Draw(x,y);
-            }
-        }
 
         Item heldItem = Item::NONE;
 
         /// @author Mack Mirosh
+        /// @brief Draws the sprite for the held item and given direction
+        /// @param dir The direction the character is facing
+        void updateSprite(int dir) {
+            sprites[static_cast<int>(heldItem)][dir].Draw(x, y);
+        }
+
+        /// @author Mack Mirosh
         /// @brief Constructor for the Character class
         Character() {
-            playerUp.Draw(x,y);
+
+            const char* setNames[NUM_SPRITE_SETS] = {"Player", "Kale", "Soybeans", "Potatoes",
+                                         "Pumpkins", "Raspberries", "KaleSeeds", "SoybeansSeeds", 
+                                         "PotatoesSeeds", "PumpkinsSeeds", "RaspberriesSeeds"};
+            const char* dirNames[NUM_DIRS] = {"Up", "Down", "Left", "Right",
+                                            "UpRight", "UpLeft", "DownRight", "DownLeft"};
+            // Load all sprites
+            for (int s = 0; s < NUM_SPRITE_SETS; s++) {
+                for (int d = 0; d < NUM_DIRS; d++) {
+                    std::string file = std::string("Images/") + setNames[s] + dirNames[d] + ".png";
+                    sprites[s][d].Open(file.c_str());
+                }
+            }
+
+            updateSprite(UP);
         }
 
         /// @author Erin Kissick
@@ -84,8 +73,6 @@ class Character {
             return heldItem;
         }
 
-        /// @author Mack Mirosh
-        /// @return Returns the orientation of the character
         int getOrientation() {
             return orientation;
         }
@@ -107,29 +94,17 @@ class Character {
         }
 
         /// @author Mack Mirosh
-        /// @brief Moves the character diagonally
-        void moveDiag(int dx, int dy, int dir) {
-            orientation = dir;
-            int newX = utils::clamp(x + dx*speed, movementLeft, mapRight - size);
-            int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
-
-            x = newX;
-            y = newY;
-            updateSpriteDiag(orientation);
-        }
-
-        /// @author Mack Mirosh
         /// @brief Controls movement logic and prevents illegal movement like left and right at the same time
         void checkForMovement(bool a, bool b, bool c, bool d, bool e, bool f, bool g, bool h) {
             // a = W, b = A, c = S, d = D, e = W&A, f = W&D, g = S&A, h = S&D
             if (e && !c && !d) {
-                moveDiag(-1, -1, UPLEFT);
+                move(-1, -1, UPLEFT);
             } else if (f && !b && !c) {
-                moveDiag(1, -1, UPRIGHT);
+                move(1, -1, UPRIGHT);
             } else if (g && !a && !d) {
-                moveDiag(-1, 1, DOWNLEFT);
+                move(-1, 1, DOWNLEFT);
             } else if (h && !a && !b) {
-                moveDiag(1, 1, DOWNRIGHT);
+                move(1, 1, DOWNRIGHT);
             }
             else if (a && !b && !c && !d) {
                 move(0, -1, UP);

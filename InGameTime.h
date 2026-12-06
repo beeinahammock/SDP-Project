@@ -25,11 +25,13 @@ class InGameTime {
             
         }
 
+        /// @author Mack Mirosh
         int getTimeLeft() {
             return gameLength - (int)timeSinceGameStartSeconds;
         }
 
-        inline void formatTime(int secondsLeft, char timerText[]) {
+        /// @author Mack Mirosh
+        void formatTime(int secondsLeft, char timerText[]) {
             int minutes = secondsLeft / 60;
             int seconds = secondsLeft % 60;
 

@@ -154,8 +154,6 @@ namespace screens {
             if (game.player.getPosition().getXCoord() == oldx && game.player.getPosition().getYCoord() == oldy && !Keyboard.areAnyPressed()) {
                 game.player.updateSprite(game.player.orientation);
             }
-
-            utils::writeCentered("Held item: " + items::itemToString(game.player.getHeldItem()), 168, 10, 0.5);
             
             renderer::drawShadows(game);
             gameBackButton.draw();

@@ -32,6 +32,7 @@ class Button {
             utils::writeCentered(text.c_str(), x + width / 2, y + height / 2 - 2, textSize);
         }
 
+        /// @author Mack Mirosh
         bool isClicked(int clickX, int clickY) {
             return (clickX >= x && clickX <= x + width && clickY >= y && clickY <= y + height);
         }
