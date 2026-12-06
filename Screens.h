@@ -92,7 +92,7 @@ namespace screens {
     inline void startGame() {
         LCD.Clear();
         GameState game = GameState();
-        while (game.inGameTime.getTimeLeft() > 0) { // Replace condition with when the timer is up
+        while (game.inGameTime.getTimeLeft() > 0) {
             int clickX = 0, clickY = 0;
             if (LCD.Touch(&clickX, &clickY, false) && gameBackButton.isClicked(clickX, clickY)) {
                 break;
@@ -104,7 +104,6 @@ namespace screens {
                 highScore = game.currentPoints;
             }
 
-            bool can_move = false;
             background.Draw(0, 0);
 
             renderer::drawBoard(game);
@@ -154,7 +153,7 @@ namespace screens {
             if (game.player.getPosition().getXCoord() == oldx && game.player.getPosition().getYCoord() == oldy && !Keyboard.areAnyPressed()) {
                 game.player.updateSprite(game.player.orientation);
             }
-            
+
             renderer::drawShadows(game);
             gameBackButton.draw();
 

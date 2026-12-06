@@ -1,5 +1,4 @@
 #pragma once
-#include "FEHLCD.h"
 #include "Utils.h"
 #include "Position.h"
 #include "Item.h"
@@ -83,7 +82,8 @@ class Character {
         /// @param dy The change in y position
         void move(int dx, int dy, int dir) {
             orientation = dir; // Necessary to set this instead of just updateSprite(dir)
-            // Character's new position does not go outside the map
+
+            // Ensure character's new position does not go outside the map
             int newX = utils::clamp(x + dx*speed, movementLeft, mapRight - size);
             int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
 
