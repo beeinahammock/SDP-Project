@@ -24,9 +24,14 @@ Crop* GameState::getCrop(int x, int y) {
 }
 
 void GameState::setCrop(int x, int y, Crop* crop) {
-    if (x < 0 || x >= width || y < 0 || y >= height || getCrop(x, y) != nullptr) {
+    if (x < 0 || x >= width || y < 0 || y >= height) {
         return; // Out of bounds
     }
+
+    if (crop != nullptr && getCrop(x, y) != nullptr) {
+        return;
+    }
+    
     crops[y][x] = crop;
 }
 
@@ -92,11 +97,12 @@ void GameState::performAction() {
             } else {
                 orderNumber = 2; // Third order
             }
-            delete &activeOrders[orderNumber];
+            // this needs to be in update when we check if the order is complete, but for now we will just delete it when the player delivers it
             double gameProgress = inGameTime.getNow() / utils::gameDurationSeconds; // Update game progress based on time
             int random = utils::randomInt(0, 2);
             int difficulty = utils::clamp(static_cast<int>(gameProgress * 3) + (random - 1), 1, 3); // Add a small random factor to game progress
             activeOrders[orderNumber] = Order(orderNumber, difficulty, gameProgress); // get a new order based on the current game progress and difficulty
+
             return; // Successfully placed an item
         }
     }
@@ -119,7 +125,6 @@ void GameState::update() {
             Crop* crop = crops[y][x];
             if (crop) {
                 crop->update(deltaTime, currentTime);
-                std::cout << crop->getGrowth() << std::endl; // Print the growth of the crop for debugging
             }
         }
     }
