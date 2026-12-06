@@ -93,24 +93,13 @@ class Character {
         /// @brief Moves the character
         /// @param dx The change in x position
         /// @param dy The change in y position
-        void move(int dx, int dy) {
-            // Get new orientation based on what key pressed
-            if (dy < 0) {
-                orientation = UP;
-            } else if (dy > 0) {
-                orientation = DOWN;
-            } else if (dx < 0) {
-                orientation = LEFT;
-            } else if (dx > 0) {
-                orientation = RIGHT;
-            }
-
+        void move(int dx, int dy, int dir) {
+            orientation = dir; // Necessary to set this instead of just updateSprite(dir)
             // Character's new position does not go outside the map
-            // Later add to this for diagonal movement?
             int newX = utils::clamp(x + dx*speed, mapLeft, mapRight - size);
             int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
 
-            //Update coordinates and draw new
+            //Update coordinates and draw new sprite
             x = newX;
             y = newY;
             updateSprite(orientation);
@@ -118,17 +107,8 @@ class Character {
 
         /// @author Mack Mirosh
         /// @brief Moves the character diagonally
-        void moveDiag(int dx, int dy) {
-            if (dy < 0 && dx < 0) {
-                orientation = UPLEFT;
-            } else if (dy > 0 && dx < 0) {
-                orientation = DOWNLEFT;
-            } else if (dy < 0 && dx > 0) {
-                orientation = UPRIGHT;
-            } else if (dy > 0 && dx > 0) {
-                orientation = DOWNRIGHT;
-            }
-
+        void moveDiag(int dx, int dy, int dir) {
+            orientation = dir;
             int newX = utils::clamp(x + dx*speed, mapLeft, mapRight - size);
             int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
 
@@ -142,22 +122,24 @@ class Character {
         void checkForMovement(bool a, bool b, bool c, bool d, bool e, bool f, bool g, bool h) {
             // a = W, b = A, c = S, d = D, e = W&A, f = W&D, g = S&A, h = S&D
             if (e && !c && !d) {
-                moveDiag(-1, -1);
+                moveDiag(-1, -1, UPLEFT);
             } else if (f && !b && !c) {
-                moveDiag(1, -1);
+                moveDiag(1, -1, UPRIGHT);
             } else if (g && !a && !d) {
-                moveDiag(-1, 1);
+                moveDiag(-1, 1, DOWNLEFT);
             } else if (h && !a && !b) {
-                moveDiag(1, 1);
+                moveDiag(1, 1, DOWNRIGHT);
             }
             else if (a && !b && !c && !d) {
-                move(0, -1);
+                move(0, -1, UP);
             } else if (b && !a && !c && !d) {
-                move(-1, 0);
+                move(-1, 0, LEFT);
             } else if (c && !a && !b && !d) {
-                move(0, 1);
+                move(0, 1, DOWN);
             } else if (d && !a && !b && !c) {
-                move(1, 0);
+                move(1, 0, RIGHT);
+            } else { // For any illegal movement, print last sprite, preventing multiple sprites being drawn
+                updateSprite(orientation);
             }
         }
 };

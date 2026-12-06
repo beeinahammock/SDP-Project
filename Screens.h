@@ -133,7 +133,7 @@ namespace screens {
             Keyboard.isPressed({KEY_S, KEY_D}));
 
             // Draws the character sprite from last frame if player does not move
-            if (game.player.getPosition().getXCoord() == oldx || game.player.getPosition().getYCoord() == oldy) {
+            if (game.player.getPosition().getXCoord() == oldx && game.player.getPosition().getYCoord() == oldy && !Keyboard.areAnyPressed()) {
                 game.player.updateSprite(game.player.orientation);
             }
 
