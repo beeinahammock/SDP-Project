@@ -22,6 +22,8 @@ namespace screens {
 
     ScreenState currentScreen = HOME;
 
+    int highScore = 0;
+
     // Home screen buttons
     Button startButton(110, 105, 100, 25, "Start!");
     Button statsButton(110, 135, 100, 25, "Stats");
@@ -39,7 +41,7 @@ namespace screens {
 
         LCD.SetFontColor(WHITE);
 
-        utils::writeCentered("Welcome to the Game!", 160, 70, 1.0);
+        utils::writeCentered("Welcome to Overgrown!", 160, 70, 1.0);
 
         startButton.draw();
         statsButton.draw();
@@ -67,28 +69,24 @@ namespace screens {
         utils::writeCentered("Instructions", 210, 20, 1.0);
         utils::writeCentered("you are a gardener and your plants grow super fast!",
                              160, 100, 0.5);
-        utils::writeCentered("care for plants by watering and fertilizing them.",
+        utils::writeCentered("grow plants by watering them and fill your orders.",
                              160, 120, 0.5);
         utils::writeCentered("harvest them when they are ready to score points!",
                              160, 140, 0.5);
-        utils::writeCentered("use WASD to move, q to water, e to plant,",
+        utils::writeCentered("use WASD to move, q to water and e for action,",
                              160, 160, 0.5);
-        utils::writeCentered("r to fertilize, and f to harvest. Good luck!",
-                             160, 180, 0.5);
 
         backButton.draw();
     }
 
 
     inline void displayStatsScreen() {
-        int placeholder = 1000;
-
         LCD.Clear();
         LCD.SetFontColor(WHITE);
 
         utils::writeCentered("Stats", 210, 20, 1.0);
 
-        std::string scoreText = "High Score: " + std::to_string(placeholder);
+        std::string scoreText = "High Score: " + std::to_string(highScore);
         utils::writeCentered(scoreText.c_str(), 160, 120, 0.5);
 
         backButton.draw();
@@ -100,6 +98,11 @@ namespace screens {
         GameState game = GameState();
         while (game.inGameTime.getTimeLeft() > 0) { // Replace condition with when the timer is up
             game.update();
+
+            if (game.currentPoints > highScore) {
+                highScore = game.currentPoints;
+            }
+
             bool can_move = false;
             background.Draw(0, 0);
 

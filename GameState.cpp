@@ -65,6 +65,12 @@ void GameState::performAction() {
         }
 
     } else if (items::isSeed(heldItem)) {
+        // Check if the player is facing trash can and throw away
+        if (player.getOrientation() == 2 && playerPos.getTileX() == 1 && playerPos.getTileY() == 5) { // facing left in the 2nd column in the last row
+            player.heldItem = Item::NONE; // Set the player's held item to the picked up item
+            return; // Successfully trashed an item
+        }
+
         if (crop || !isDirt[playerPos.getTileY()][playerPos.getTileX()]) return; // either a crop already exists or the tile is not dirt, so we cannot plant here
         
         switch (heldItem) {
@@ -123,8 +129,8 @@ void GameState::update() {
             currentPoints += activeOrders[i].getPointsOwed(); // Add points for the completed order
 
             double gameProgress = inGameTime.getNow() / utils::gameDurationSeconds; // Update game progress based on time
-            int random = utils::randomInt(0, 2);
-            int difficulty = utils::clamp(static_cast<int>(gameProgress * 3) + (random - 1), 1, 3); // Add a small random factor to game progress
+            int random = utils::randomInt(1, 2);
+            int difficulty = utils::clamp(static_cast<int>(gameProgress * 3) + (random - 1), 1, 3); // Add a small random factor to difficulty
             activeOrders[i] = Order(i, difficulty, gameProgress); // get a new order based on the current game progress and difficulty
         }
     }

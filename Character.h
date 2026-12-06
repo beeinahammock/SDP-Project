@@ -21,6 +21,7 @@ class Character {
 
         const int size=24, speed= 3; // Speed in pixels
         const int mapLeft = utils::gameBoardOffsetX;
+        const int movementLeft = mapLeft + utils::tileWidth;
         const int mapTop = utils::gameBoardOffsetY;
         const int mapRight = utils::boardWidthPixels + utils::gameBoardOffsetX;
         const int mapBottom = utils::boardHeightPixels + utils::gameBoardOffsetY;
@@ -96,7 +97,7 @@ class Character {
         void move(int dx, int dy, int dir) {
             orientation = dir; // Necessary to set this instead of just updateSprite(dir)
             // Character's new position does not go outside the map
-            int newX = utils::clamp(x + dx*speed, mapLeft, mapRight - size);
+            int newX = utils::clamp(x + dx*speed, movementLeft, mapRight - size);
             int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
 
             //Update coordinates and draw new sprite
@@ -109,7 +110,7 @@ class Character {
         /// @brief Moves the character diagonally
         void moveDiag(int dx, int dy, int dir) {
             orientation = dir;
-            int newX = utils::clamp(x + dx*speed, mapLeft, mapRight - size);
+            int newX = utils::clamp(x + dx*speed, movementLeft, mapRight - size);
             int newY = utils::clamp(y + dy*speed, mapTop, mapBottom - size);
 
             x = newX;

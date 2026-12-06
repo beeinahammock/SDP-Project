@@ -54,5 +54,9 @@ namespace utils {
     const int boardWidthPixels = boardWidthTiles * tileWidth; // 264
     const int boardHeightPixels = boardHeightTiles * tileHeight; // 144
 
-    const double gameDurationSeconds = 300.0; // 5 minutes
+    constexpr int firstOrderTile = 1;
+    constexpr int orderWidthTiles = 3;
+    constexpr int orderCount = 3;
+
+    const double gameDurationSeconds = 180.0; // 3 minutes
 }
