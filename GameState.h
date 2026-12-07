@@ -7,33 +7,36 @@
 
 class Crop;
 
+/// @author Erin Kissick
+/// @brief Holds the player, crops, active orders, and score for one round.
 class GameState {
     public:
-        // these must be the same as the bounds in TilePos
-        // I might put these in a separate file later, but for now they are hardcoded
-        // if we want to make different boards with different dimensions, 
-        // we can make a file for each board and get the dimensions each game
         static constexpr int width = utils::boardWidthTiles;
         static constexpr int height = utils::boardHeightTiles;
 
+        /// @brief The player character, which can move around the board and hold an item.
         Character player = Character();
 
+        /// @brief the time it was when the last update was called, used to calculate delta time for crop growth and order timers
         double oldTime = 0.0;
 
+        /// @brief The in-game clock
         InGameTime inGameTime = InGameTime();
 
+        /// @brief The current score for the round, which is the sum of points earned from completed orders.
         int currentPoints = 0;
 
+        /// @brief The sun levels for each tile on the board, where 0 is shaded, 1 is part sun, and 2 is full sun.
         int sunLevels[height][width] = {
-            {0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2},
-            {0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2},
-            {0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2},
-            {0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2},
-            {0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2},
-            {0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2},
-
+            {2, 2, 2, 2, 2, 2, 2, 1, 1, 0, 0},
+            {2, 2, 2, 2, 2, 2, 2, 1, 1, 0, 0},
+            {2, 2, 2, 2, 2, 2, 1, 1, 0, 0, 0},
+            {2, 2, 2, 2, 2, 2, 2, 1, 1, 0, 0},
+            {2, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0},
+            {2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0},
         };
 
+        /// @brief The dirt tiles for each tile on the board, where true indicates a dirt tile and false indicates a non-dirt tile.
         const bool isDirt[height][width] = {
             {false, false, false, false, false, false, false, false, false, false, false},
             {false, false, true,  true,  false, true,  true,  false, true,  true,  false},
@@ -43,16 +46,21 @@ class GameState {
             {false, false, false, false, false, false, false, false, false, false, false}
         };
 
+        /// @brief The seed bins for each tile on the board, where a non-empty item indicates a seed bin. Filled in the constructor.
         Item seedBins[height][width] = {};
 
+        /// @brief The three active orders for the round
         Order activeOrders[3] = {
             Order(0, 1, 0.0),
             Order(1, 1, 0.0),
             Order(2, 1, 0.0)
         };
 
+        /// @brief The crops planted on the board, where a nullptr indicates no crop.
         Crop* crops[height][width] = {};
 
+        /// @author Erin Kissick
+        /// @brief Starts a fresh round and fills the seed bins.
         GameState();
 
         /// @author Erin Kissick
@@ -70,12 +78,11 @@ class GameState {
         void setCrop(int x, int y, Crop* crop);
 
         /// @author Erin Kissick
-        /// @brief Water the crop at the player's position if it exists        void waterCrop();
+        /// @brief Waters the crop at the player's position if there is one.
         void waterCrop();
 
         /// @author Erin Kissick
-        /// @brief Pick up the crop at the player's position if it exists
-        /// @return True if something was successfully picked up, false otherwise
+        /// @brief Picks up seeds, plants, harvests, discards items, or submits a crop as appropriate.
         void performAction();
 
         /// @author Erin Kissick

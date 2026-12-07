@@ -1,3 +1,5 @@
+/// @author Erin Kissick
+/// @brief Implements the round's board actions, crop updates, and order scoring.
 #pragma once
 #include <iostream>
 #include "Position.h"
@@ -44,8 +46,6 @@ void GameState::waterCrop() {
     crop->waterNow(inGameTime.getNow());
 }
 
-/// @author Erin Kissick
-/// @brief Pick up the crop at the player's position if it exists
 void GameState::performAction() {
     Item heldItem = player.getHeldItem();
     TilePos playerPos = player.getPosition(); // Get the player's position
@@ -128,6 +128,15 @@ void GameState::update() {
         if (activeOrders[i].isComplete()) {
             currentPoints += activeOrders[i].getPointsOwed(); // Add points for the completed order
 
+            double gameProgress = inGameTime.getNow() / utils::gameDurationSeconds; // Update game progress based on time
+            int random = utils::randomInt(1, 2);
+            int difficulty = utils::clamp(static_cast<int>(gameProgress * 3) + (random - 1), 1, 3); // Add a small random factor to difficulty
+            activeOrders[i] = Order(i, difficulty, gameProgress); // get a new order based on the current game progress and difficulty
+        }
+
+        if (activeOrders[i].getTimeLeft() < -30) {
+            // Order is late, reset it and subtract points
+            currentPoints -= 50; // Subtract points for the late order
             double gameProgress = inGameTime.getNow() / utils::gameDurationSeconds; // Update game progress based on time
             int random = utils::randomInt(1, 2);
             int difficulty = utils::clamp(static_cast<int>(gameProgress * 3) + (random - 1), 1, 3); // Add a small random factor to difficulty

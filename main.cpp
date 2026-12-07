@@ -6,8 +6,14 @@
 using namespace std;
 using namespace screens;
 
+/// @author Erin Kissick
+/// @brief Loads saved scores and dispatches input and drawing to the active screen.
 int main() {
-    while (1) {        
+    // load the leaderboard from the local file and set the high score to the best score
+    leaderboard.load();
+    highScore = leaderboard.bestScore();
+
+    while (1) { // forever  
 
     int clickX = 0, clickY = 0;
 
@@ -30,6 +36,9 @@ int main() {
             break;
         case GAME:
             startGame();
+            break;
+        case RESULTS:
+            displayResultsScreen();
             break;
     }
 

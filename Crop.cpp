@@ -1,3 +1,5 @@
+/// @author Erin Kissick
+/// @brief Implements crop growth, watering, harvesting, and regrowth.
 #pragma once
 #include "Position.h"
 #include "GameState.h"
@@ -21,8 +23,7 @@ Crop::Crop(Item cropItem, CropStats stats, TilePos pos, GameState* gameState) :
 {
     sunLevel = gameState->sunLevels[position.getTileY()][position.getTileX()]; // has to be done AFTER gameInfo is set, because findSunLevel uses gameInfo
 }
-/// @author Erin Kissick
-/// @brief Destructor for the Crop class. Cleans up the crop from the game state if it is still present.
+
 Crop::~Crop() {
     int x = position.getTileX();
     int y = position.getTileY();
@@ -68,13 +69,13 @@ double Crop::getGrowthMultiplier(double timeNow) {
     double multiplier = stats.sunMultipliers[sunLevel];
 
     if (timeSinceWatered(timeNow) > 0) {
-        multiplier *= 0.5;
+        multiplier *= 0.25;
     }
 
     return multiplier;
 }
 
-Item Crop::harvest(double timeNow) {
+Item Crop::harvest(double) {
     if (growthProgress < 1.0) {
         return Item::NONE; // Not ready to harvest
     }
@@ -85,10 +86,8 @@ Item Crop::harvest(double timeNow) {
         // Regrowable crop
         hasGrownOnce = true;
         growthProgress = 0.0;
-        lastTimeWatered = timeNow;
     } else {
         // Non-regrowable crop
-        // breaks game rn
         delete this;
     }
 

@@ -1,5 +1,7 @@
 #pragma once
 
+/// @author Erin Kissick
+/// @brief Holds amounts of protein, carbs, fiber, fat, and vitamins.
 struct Nutrients {
     int protein;
     int carbs;

@@ -5,6 +5,8 @@
 #include "FEHImages.h"
 #include <string>
 
+/// @author Erin Kissick and Mack Mirosh
+/// @brief Tracks the player's position, direction, held item, and sprites.
 class Character {
     private:
         // The order of these matters to load all the sprites
@@ -16,7 +18,7 @@ class Character {
         int x = utils::gameBoardOffsetX + 218;
         int y = utils::boardHeightPixels;
 
-        const int size=24, speed= 3; // Speed in pixels
+        const int size=24, speed= 4; // Speed in pixels per frame
         const int mapLeft = utils::gameBoardOffsetX;
         const int movementLeft = mapLeft + utils::tileWidth;
         const int mapTop = utils::gameBoardOffsetY;
@@ -72,6 +74,8 @@ class Character {
             return heldItem;
         }
 
+        /// @author Erin Kissick
+        /// @return The current facing direction as a sprite index.
         int getOrientation() {
             return orientation;
         }
@@ -80,6 +84,7 @@ class Character {
         /// @brief Moves the character
         /// @param dx The change in x position
         /// @param dy The change in y position
+        /// @param dir The direction to face after moving.
         void move(int dx, int dy, int dir) {
             orientation = dir; // Necessary to set this instead of just updateSprite(dir)
 
@@ -95,6 +100,14 @@ class Character {
 
         /// @author Mack Mirosh
         /// @brief Controls movement logic and prevents illegal movement like left and right at the same time
+        /// @param a Whether W is pressed.
+        /// @param b Whether A is pressed.
+        /// @param c Whether S is pressed.
+        /// @param d Whether D is pressed.
+        /// @param e Whether W and A are pressed together.
+        /// @param f Whether W and D are pressed together.
+        /// @param g Whether S and A are pressed together.
+        /// @param h Whether S and D are pressed together.
         void checkForMovement(bool a, bool b, bool c, bool d, bool e, bool f, bool g, bool h) {
             // a = W, b = A, c = S, d = D, e = W&A, f = W&D, g = S&A, h = S&D
             if (e && !c && !d) {

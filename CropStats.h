@@ -2,6 +2,7 @@
 #include "Nutrients.h"
 #include "Item.h"
 
+/// @author Erin Kissick
 /// @brief Contains statistics for a crop, including grow time, re-harvest time, water requirement, sun multipliers, and nutrient content.
 /// @brief sunMultipliers is an array of three doubles representing the growth multiplier for shaded, partial sun, and full sun conditions.
 /// @brief nutrients is a Nutrients struct containing protein, carbs, fiber, fat, and vitamins.
@@ -13,6 +14,7 @@ struct CropStats {
     Nutrients nutrients;
 };
 
+/// @author Erin Kissick
 /// @brief Contains Nutrients for each crop type, including protein, carbs, fiber, fat, and vitamins.
 namespace nutrientData {
 
@@ -38,23 +40,24 @@ namespace nutrientData {
     }
 }
 
+/// @author Erin Kissick
 /// @brief Contains CropStats for each crop type, including grow time, re-harvest time, water requirement, sun multipliers, and nutrient content.
 namespace cropData {
 
     constexpr CropStats KALE = {
-        8.0, 8.0, 8.0,
+        8.0, 8.0, 5.0,
         {1.0, 0.5, 0.0},
         nutrientData::KALE
     };
 
     constexpr CropStats SOYBEANS = {
-        12.0, 0.0, 12.0,
+        12.0, 0.0, 8.0,
         {0.0, 0.0, 1.0},
         nutrientData::SOYBEANS
     };
 
     constexpr CropStats POTATOES = {
-        12.0, 0.0, 12.0,
+        12.0, 0.0, 8.0,
         {0.5, 1.0, 1.0},
         nutrientData::POTATOES
     };

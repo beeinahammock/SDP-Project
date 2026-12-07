@@ -5,20 +5,27 @@
 
 class GameState;
 
+/// @author Erin Kissick
+/// @brief A planted crop that grows according to its sunlight and moisture.
 class Crop {
 protected:
+    /// @brief The item representing the crop.
     Item cropItem;
-
+    /// @brief The statistics for this crop, including grow time, re-harvest time, water requirement, sun multipliers, and nutrient content.
     CropStats stats;
 
+    /// @brief The current growth progress of the crop, as a value between 0.0 and 1.0.
     double growthProgress;
+    /// @brief True if the crop has grown at least once, false otherwise.
     bool hasGrownOnce;
 
+    /// @brief The last time the crop was watered, in seconds since the game started.
     double lastTimeWatered;
 
     /// @brief 0 is shaded, 1 is part sun, 2 is full sun
     int sunLevel;
 
+    /// @brief The position of the crop on the game board in tile coordinates.
     TilePos position;
 
     /// @brief The time the crop was planted, in seconds since the game started.
@@ -64,9 +71,12 @@ public:
 
     /// @author Erin Kissick
     /// @param timeNow current time from active gameState
-    /// @return Time since the crop was last watered, in seconds.
+    /// @return Seconds beyond the crop's watering interval, or zero while it still has moisture.
     double timeSinceWatered(double timeNow);
 
+    /// @author
+    /// @param timeNow Current elapsed game time in seconds.
+    /// @return The remaining moisture as a fraction from zero to one.
     double getWaterFraction(double timeNow) const;
 
     /// @author Erin Kissick
@@ -99,29 +109,49 @@ public:
 
 class Kale : public Crop {
 public:
+    /// @author Erin Kissick
+    /// @brief Creates a kale crop on the given board tile.
+    /// @param pos Board position of the crop.
+    /// @param gameInfo Game state that owns the crop.
     Kale(TilePos pos, GameState* gameInfo);
 };
 
 
 class Soybean : public Crop {
 public:
+    /// @author Erin Kissick
+    /// @brief Creates a soybean crop on the given board tile.
+    /// @param pos Board position of the crop.
+    /// @param gameInfo Game state that owns the crop.
     Soybean(TilePos pos, GameState* gameInfo);
 };
 
 
 class Potato : public Crop {
 public:
+    /// @author Erin Kissick
+    /// @brief Creates a potato crop on the given board tile.
+    /// @param pos Board position of the crop.
+    /// @param gameInfo Game state that owns the crop.
     Potato(TilePos pos, GameState* gameInfo);
 };
 
 
 class Pumpkin : public Crop {
 public:
+    /// @author Erin Kissick
+    /// @brief Creates a pumpkin crop on the given board tile.
+    /// @param pos Board position of the crop.
+    /// @param gameInfo Game state that owns the crop.
     Pumpkin(TilePos pos, GameState* gameInfo);
 };
 
 
 class Raspberries : public Crop {
 public:
+    /// @author Erin Kissick
+    /// @brief Creates a raspberry crop on the given board tile.
+    /// @param pos Board position of the crop.
+    /// @param gameInfo Game state that owns the crop.
     Raspberries(TilePos pos, GameState* gameInfo);
 };
